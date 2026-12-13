@@ -382,6 +382,7 @@ class GitHubClient:
         self.rate_limit = GitHubRateLimit()
         self.last_tree_truncated: bool = False
         self.last_tree_error: Optional[str] = None
+        self.last_tree_empty: bool = False
 
         self.session = requests.Session()
         self.session.headers.update({
@@ -808,6 +809,7 @@ class GitHubClient:
         """
         self.last_tree_truncated = False
         self.last_tree_error = None
+        self.last_tree_empty = False
         target_branch = branch or default_branch or "main"
         try:
             try:
@@ -821,6 +823,8 @@ class GitHubClient:
             raise
         except Exception as exc:
             self.last_tree_error = self._redact(str(exc))
+            # GitHub answers 409 "Git Repository is empty." for a repo with no commits.
+            self.last_tree_empty = getattr(exc, "status_code", None) == 409
             return []
 
         unique = sorted(set(paths))

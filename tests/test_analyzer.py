@@ -331,6 +331,25 @@ class TestRanking:
         assert ranked[0]["matched_keywords"] == [ENTRYPOINT_KEYWORD]
         assert all(not r["path"].startswith(("docs/", "tests/")) for r in ranked)
 
+    def test_fallback_skips_non_entrypoints(self):
+        # No keyword match: arbitrary files must not be offered as "entrypoint candidates".
+        tree = ["src/pkg/__init__.py", "src/pkg/alpha.py", "src/pkg/beta.py", "src/pkg/gamma.py", "src/pkg/delta.py"]
+        ranked = rank_relevant_files(tree, ["zzzunmatched"], top_n=5)
+        assert [r["path"] for r in ranked] == ["src/pkg/__init__.py"]
+
+    def test_fallback_without_entrypoints_is_empty_in_larger_repos(self):
+        tree = ["lib/alpha.py", "lib/beta.py", "lib/gamma.py", "lib/delta.py"]
+        assert rank_relevant_files(tree, ["zzzunmatched"], top_n=5) == []
+
+    def test_fallback_in_tiny_repo_offers_its_few_files(self):
+        tree = ["widget.py", "lib/helpers.py", "README.md"]
+        ranked = rank_relevant_files(tree, ["zzzunmatched"], top_n=5)
+        assert [r["path"] for r in ranked] == ["widget.py", "lib/helpers.py"]
+
+    def test_fallback_is_capped(self):
+        tree = ["main.py", "app.py", "cli.py", "server.py", "index.js"]
+        assert len(rank_relevant_files(tree, ["zzzunmatched"], top_n=5)) == 3
+
     def test_empty_inputs(self):
         assert rank_relevant_files([], ["x"]) == []
         assert rank_relevant_files(["a.py"], ["x"], top_n=0) == []

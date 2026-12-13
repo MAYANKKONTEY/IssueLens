@@ -222,7 +222,7 @@ python -m pytest -q
 ruff check .
 ```
 
-The suite has **443 tests** (unit, integration and Streamlit AppTest) and needs no network or API keys. Two real-browser checks also need Playwright (`pip install playwright`):
+The suite has **465 tests** (unit, integration and Streamlit AppTest) and needs no network or API keys. Two real-browser checks also need Playwright (`pip install playwright`):
 
 ```bash
 python tests/e2e/run_e2e.py        # full app against a fake GitHub server

@@ -1995,7 +1995,7 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
         labels = [str(lbl) for lbl in (labels_raw if isinstance(labels_raw, (list, tuple)) else [labels_raw])]
         body_text = str(issue_meta.get("body") or "")
         is_empty = _is_minimal_body(body_text)
-        excerpt = "" if is_empty else _issue_excerpt(body_text)
+        excerpt = _issue_excerpt(body_text)  # quote even a one-line description
         expected = "" if is_empty else _issue_expected_behavior(body_text)
         errors = _issue_error_names(title, body_text)
         is_feature = _is_feature_request(title, labels, errors)
@@ -2068,7 +2068,10 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
             f"{issue_meta.get('state', 'open')} · labels: {', '.join(labels) if labels else 'none'}"
         )
         if is_empty:
-            known.append("The issue has little or no description, so this guide relies on the title.")
+            known.append(
+                "The issue has only a very short description, so this guide relies mostly on the title."
+                if excerpt else "The issue has no description, so this guide relies on the title."
+            )
 
         observed: List[str] = []
         for ev in evidence:

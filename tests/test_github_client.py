@@ -619,6 +619,19 @@ def test_file_tree_other_errors_return_empty(make_client):
     assert "403" in client.last_tree_error
 
 
+def test_file_tree_empty_repository_is_flagged(make_client):
+    # GitHub answers 409 "Git Repository is empty." for a repository with no commits.
+    client, _ = make_client([("/git/trees/main", make_response(409, json_body={"message": "Git Repository is empty."}))])
+    assert client.fetch_file_tree("o", "r") == []
+    assert client.last_tree_empty is True
+
+
+def test_file_tree_other_errors_are_not_flagged_empty(make_client):
+    client, _ = make_client([("/git/trees/main", make_response(403, json_body={"message": "blocked"}))])
+    client.fetch_file_tree("o", "r")
+    assert client.last_tree_empty is False
+
+
 def test_file_tree_resets_flags_between_calls(make_client):
     client, _ = make_client([("/git/trees/main", [
         make_response(json_body=_tree(["a.py"], truncated=True)),

@@ -269,3 +269,24 @@ def test_live_result_gets_test_commands_and_location_from_tree():
 def test_prompt_mentions_detected_test_command():
     prompt = GemmaEngine(api_key="k").build_prompt("acme/widgets", ISSUE, "", PY_TREE, EVIDENCE)
     assert "Test command(s) detected from the repository's build files: python -m pytest" in prompt
+
+
+def test_short_description_is_quoted_not_called_empty():
+    r = synth(issue={**ISSUE, "body": "render is slow"})
+    assert "render is slow" in r.issue_summary
+    assert "no description beyond its title" not in r.issue_summary
+    assert "The issue says: render is slow" in r.what_is_known
+    assert "only a very short description" in r.what_is_known
+
+
+def test_missing_description_is_reported_as_missing():
+    r = synth(issue={**ISSUE, "body": ""})
+    assert "no description beyond its title" in r.issue_summary
+    assert "The issue has no description" in r.what_is_known
+    assert "The issue says" not in r.what_is_known
+
+
+def test_untouched_template_is_not_quoted():
+    body = "<!-- Describe the bug -->\n### Steps to reproduce\n\n### Expected behaviour\n"
+    r = synth(issue={**ISSUE, "body": body})
+    assert "The issue says" not in r.what_is_known

@@ -85,7 +85,7 @@ ERROR_KINDS = (
 _HINTS: Dict[str, str] = {
     "invalid_url": "Paste a link like https://github.com/owner/repo/issues/123 or type owner/repo#123.",
     "not_found": "Check the spelling and make sure the repository is public. Private repositories are not supported.",
-    "rate_limited": "GitHub limits anonymous traffic. Wait a few minutes or try one of the demo samples.",
+    "rate_limited": "GitHub limits how many requests the app can make per hour. Try again once the limit resets, or open a demo sample meanwhile.",
     "github_error": "GitHub returned an unexpected response. Please try again in a moment.",
     "network": "IssueLens could not reach GitHub. Check your connection or try again shortly.",
     "ai_auth": "The Gemini API key was rejected. Check the key (or clear it to use the server key / offline mode).",
@@ -476,6 +476,9 @@ def _is_private(meta: Any) -> bool:
     return val is True
 
 
+MAX_TITLE_CHARS = 300  # GitHub caps titles at 256 characters
+
+
 def _issue_to_dict(data: Any, owner: str, repo: str, number: int) -> Dict[str, Any]:
     g = (lambda k, d=None: data.get(k, d)) if isinstance(data, dict) else (lambda k, d=None: getattr(data, k, d))
     html_url = g("html_url") or f"https://github.com/{owner}/{repo}/issues/{number}"
@@ -487,7 +490,8 @@ def _issue_to_dict(data: Any, owner: str, repo: str, number: int) -> Dict[str, A
     comments = [str(c)[:MAX_COMMENT_CHARS] for c in (g("top_comments") or [])[:3]]
     return {
         "number": int(g("number", number) or number),
-        "title": str(g("title") or f"Issue #{number}"),
+        # one line: a stray newline would break the Markdown export's heading
+        "title": " ".join(str(g("title") or "").split())[:MAX_TITLE_CHARS] or f"Issue #{number}",
         "body": body,
         "labels": [str(l) for l in (g("labels") or [])][:30],
         "author": str(g("author") or "unknown"),
@@ -666,6 +670,28 @@ def _mode_from_model_name(model_name: str, default: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+_ISSUE_HTML_URL = re.compile(r"^https://github\.com/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+)/(?:issues|pull)/(\d+)(?:[/?#]|$)")
+
+
+class _IssueMoved(Exception):
+    """The issue now lives elsewhere (transferred issue or renamed repository)."""
+
+    def __init__(self, owner: str, repo: str, number: int) -> None:
+        super().__init__(f"{owner}/{repo}#{number}")
+        self.owner, self.repo, self.number = owner, repo, number
+
+
+def _moved_issue_target(html_url: str, owner: str, repo: str, number: int) -> Optional[Tuple[str, str, int]]:
+    """Where GitHub says the issue lives, when that differs from where we asked."""
+    m = _ISSUE_HTML_URL.match(html_url or "")
+    if not m:
+        return None
+    new_owner, new_repo, new_number = m.group(1), m.group(2), int(m.group(3))
+    if (new_owner.lower(), new_repo.lower(), new_number) == (owner.lower(), repo.lower(), number):
+        return None
+    return new_owner, new_repo, new_number
+
+
 def run_analysis(
     issue_url: str,
     *,
@@ -675,12 +701,16 @@ def run_analysis(
     progress: ProgressFn = None,
     model: Optional[str] = None,
     ai_fallback_offline: bool = True,
+    server_ai_key: bool = False,
 ) -> AnalysisBundle:
     """Run the full analysis for one issue.
 
     ``gemini_api_key=None`` -> deterministic offline guide (mode='offline').
     ``ai_fallback_offline`` -> on AI quota/service errors, return an offline guide with a
-    warning (marked non-cacheable) instead of failing. Auth errors always raise.
+    warning (marked non-cacheable) instead of failing.
+    ``server_ai_key`` -> the key is the operator's, not the visitor's: a rejected key also
+    falls back to the offline guide (the visitor cannot fix it). A visitor's own rejected
+    key always raises, so they can correct it.
     """
     t0 = time.monotonic()
     _emit(progress, "Reading the issue link…")
@@ -688,15 +718,24 @@ def run_analysis(
     key = issue_key(owner, repo_name, number)
     sample_key = find_sample_key(key)
 
+    live_kwargs: Dict[str, Any] = dict(
+        gemini_api_key=gemini_api_key,
+        github_token=github_token,
+        progress=progress,
+        model=model,
+        ai_fallback_offline=ai_fallback_offline,
+        server_ai_key=server_ai_key,
+    )
     try:
-        bundle = _run_live(
-            owner, repo_name, number, key,
-            gemini_api_key=gemini_api_key,
-            github_token=github_token,
-            progress=progress,
-            model=model,
-            ai_fallback_offline=ai_fallback_offline,
-        )
+        try:
+            bundle = _run_live(owner, repo_name, number, key, **live_kwargs)
+        except _IssueMoved as moved:
+            # GitHub redirected a transferred issue (or renamed repo): analyze the code
+            # where the issue lives now, not the repository it was filed in. One hop only.
+            new_key = issue_key(moved.owner, moved.repo, moved.number)
+            _emit(progress, f"This issue moved to {new_key} - following it…")
+            bundle = _run_live(moved.owner, moved.repo, moved.number, new_key, follow_moves=False, **live_kwargs)
+            bundle.warnings.insert(0, f"This issue was moved from {key} to {new_key}; the guide uses {new_key}'s code.")
     except PipelineError as exc:
         if exc.kind in ("rate_limited", "network") and use_demo_fallback and sample_key:
             _emit(progress, "GitHub is unavailable - loading the pre-computed demo sample…")
@@ -727,6 +766,8 @@ def _run_live(
     progress: ProgressFn,
     model: Optional[str],
     ai_fallback_offline: bool,
+    server_ai_key: bool = False,
+    follow_moves: bool = True,
 ) -> AnalysisBundle:
     warnings: List[str] = []
     client = GitHubClient(token=github_token or None)
@@ -745,6 +786,9 @@ def _run_live(
         _emit(progress, f"Loading issue #{number}…")
         issue_data = _github_call(client.fetch_issue, owner, repo_name, number, what=f"issue #{number}")
         issue = _issue_to_dict(issue_data, owner, repo_name, number)
+        moved_to = _moved_issue_target(issue["html_url"], owner, repo_name, number)
+        if moved_to and follow_moves:
+            raise _IssueMoved(*moved_to)
 
         if issue["is_pull_request"]:
             warnings.append("This link points to a pull request, not an issue. The guide treats it like an issue.")
@@ -772,7 +816,9 @@ def _run_live(
         tree_truncated = bool(truncated_attr) if truncated_attr is not None else len(tree) >= TREE_MAX_ITEMS
         if tree_truncated:
             warnings.append("This repository is very large; only part of its file tree was searched.")
-        if not tree:
+        if not tree and getattr(client, "last_tree_empty", False) is True:
+            warnings.append("This repository has no files yet (GitHub reports it as empty), so no code could be matched.")
+        elif not tree:
             warnings.append("The repository file tree could not be read, so no files could be matched.")
 
         _emit(progress, "Ranking relevant files…")
@@ -819,9 +865,15 @@ def _run_live(
                 cacheable = False
                 warnings.append("Gemma 4 did not return a live answer; showing a fallback guide instead.")
         except PipelineError as exc:
-            if exc.kind in ("ai_quota", "ai_error", "busy") and ai_fallback_offline:
+            fallback_kinds = ("ai_quota", "ai_error", "busy") + (("ai_auth",) if server_ai_key else ())
+            if exc.kind in fallback_kinds and ai_fallback_offline:
                 _emit(progress, "Gemma 4 unavailable - building an offline guide instead…")
-                warnings.append(f"{exc.user_message} Showing an offline guide built from the code evidence instead.")
+                if exc.kind == "ai_auth":
+                    logger.error("The server's Gemini API key was rejected; serving offline guides until it is fixed.")
+                    warnings.append("The AI service is not available right now (the server's Gemini key was rejected). "
+                                    "Showing an offline guide built from the code evidence instead.")
+                else:
+                    warnings.append(f"{exc.user_message} Showing an offline guide built from the code evidence instead.")
                 analysis = _offline_analysis(repo, issue, evidence, readme, tree, reason="AI service unavailable")
                 model_name = str(getattr(analysis, "raw_model_name", "") or "offline (deterministic)")
                 mode = "offline"

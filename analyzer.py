@@ -962,6 +962,8 @@ def score_file_path(
     return scorer.score(path)
 
 
+_MAX_FALLBACK_FILES = 3
+_TINY_REPO_SOURCE_FILES = 3
 _ENTRYPOINT_STEMS = {"main": 0, "app": 0, "__main__": 1, "cli": 1, "server": 1, "index": 1,
                      "manage": 2, "core": 2, "lib": 2, "mod": 2, "__init__": 3, "setup": 4}
 
@@ -1037,8 +1039,11 @@ def rank_relevant_files(
         results += mention_entries[pin_limit:]
 
     if not results:
-        # No keyword matched: offer likely entrypoints as structural candidates.
+        # No keyword matched: offer real entrypoints (main.py, app.py, index.js, ...) as
+        # structural candidates. Other files are only offered in tiny repositories, where
+        # they *are* the code; elsewhere an alphabetical pick would just be noise.
         fallback: List[Tuple[int, int, str]] = []
+        source_files: List[Tuple[int, str]] = []
         for p in tree:
             if is_ignored_path(p):
                 continue
@@ -1046,10 +1051,14 @@ def rank_relevant_files(
             ext = os.path.splitext(low)[1]
             if ext not in SOURCE_EXTENSIONS or _path_category(low) is not None:
                 continue
+            source_files.append((low.count("/"), p))
             stem = os.path.splitext(low.rsplit("/", 1)[-1])[0]
-            fallback.append((_ENTRYPOINT_STEMS.get(stem, 5), low.count("/"), p))
+            if stem in _ENTRYPOINT_STEMS:
+                fallback.append((_ENTRYPOINT_STEMS[stem], low.count("/"), p))
         fallback.sort()
-        for _, _, candidate in fallback[:top_n]:
+        if not fallback and len(source_files) <= _TINY_REPO_SOURCE_FILES:
+            fallback = [(5, depth, p) for depth, p in sorted(source_files)]
+        for _, _, candidate in fallback[:min(top_n, _MAX_FALLBACK_FILES)]:
             results.append({
                 "path": candidate,
                 "score": 0.5,

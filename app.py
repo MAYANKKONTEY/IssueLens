@@ -387,6 +387,7 @@ def run_analysis(raw_input: str) -> None:
                     use_demo_fallback=True,
                     progress=progress,
                     model=SETTINGS.gemma_model,
+                    server_ai_key=key_source == "server",
                 )
             except PipelineError as err:
                 # Our own outage (GitHub down/rate-limited, AI busy, bug) must not use up the

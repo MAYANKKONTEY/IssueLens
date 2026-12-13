@@ -335,10 +335,25 @@ def test_ai_generic_error_kind():
     assert "secret-ish" not in ei.value.user_message
 
 
-def test_ai_auth_error_always_raises():
+def test_ai_auth_error_raises_for_a_visitors_own_key():
     FakeEngine.error = InvalidAPIKeyError("bad key")
     with pytest.raises(PipelineError) as ei:
         run()
+    assert ei.value.kind == "ai_auth"
+
+
+def test_rejected_server_key_falls_back_to_offline_guide():
+    # Visitors cannot fix the operator's key, so they get an offline guide, not an error.
+    FakeEngine.error = InvalidAPIKeyError("bad key")
+    b = run(server_ai_key=True)
+    assert b.mode == "offline" and b.cacheable is False
+    assert any("server's Gemini key was rejected" in w for w in b.warnings)
+
+
+def test_rejected_server_key_still_raises_without_offline_fallback():
+    FakeEngine.error = InvalidAPIKeyError("bad key")
+    with pytest.raises(PipelineError) as ei:
+        run(server_ai_key=True, ai_fallback_offline=False)
     assert ei.value.kind == "ai_auth"
 
 
@@ -515,3 +530,59 @@ def test_files_named_in_issue_are_pinned_and_fetch_clients_closed():
         assert b.evidence[0]["explicit_mention"] is True
     assert len(FakeGitHub.instances) >= 2, "evidence fetched with separate per-thread clients"
     assert all(c.closed for c in FakeGitHub.instances)
+
+
+# ---------------------------------------------------------------------------
+# Debug-pass regressions
+# ---------------------------------------------------------------------------
+
+
+def test_transferred_issue_is_followed_to_its_new_repository():
+    # GitHub redirects a transferred issue; its html_url names the new home.
+    FakeGitHub.issue_overrides = {"html_url": "https://github.com/neworg/newrepo/issues/3"}
+    b = run()
+    assert b.issue_key == "neworg/newrepo#3"
+    assert b.repo["full_name"] == "neworg/newrepo"
+    assert b.warnings[0].startswith("This issue was moved from acme/widgets#7 to neworg/newrepo#3")
+    assert all(c.closed for c in FakeGitHub.instances)
+
+
+def test_same_issue_url_in_other_case_is_not_a_move():
+    FakeGitHub.issue_overrides = {"html_url": "https://github.com/ACME/Widgets/issues/7"}
+    b = run()
+    assert b.issue_key == "acme/widgets#7"
+    assert not any("moved" in w for w in b.warnings)
+
+
+@pytest.mark.parametrize("url, expected", [
+    ("https://github.com/a/b/issues/1", None),
+    ("https://github.com/a/c/issues/1", ("a", "c", 1)),
+    ("https://github.com/x/y/pull/9", ("x", "y", 9)),
+    ("https://github.com/a/b/issues/1#issuecomment-5", None),
+    ("https://evil.example/a/c/issues/1", None),
+    ("", None),
+])
+def test_moved_issue_target(url, expected):
+    assert pipeline._moved_issue_target(url, "a", "b", 1) == expected
+
+
+def test_issue_title_is_one_line():
+    FakeGitHub.issue_overrides = {"title": "Crash on\r\nstartup\t now"}
+    b = run(gemini_api_key=None)
+    assert b.issue["title"] == "Crash on startup now"
+    assert pipeline.bundle_to_markdown(b).splitlines()[0] == "# Crash on startup now (acme/widgets#7)"
+
+
+def test_empty_repository_gets_a_specific_warning(monkeypatch):
+    def empty_tree(self, owner, repo, default_branch="main", branch=None, max_items=4000):
+        self.last_tree_empty = True
+        return []
+
+    monkeypatch.setattr(FakeGitHub, "fetch_file_tree", empty_tree)
+    b = run(gemini_api_key=None)
+    assert any("no files yet" in w for w in b.warnings)
+    assert not any("could not be read" in w for w in b.warnings)
+
+
+def test_rate_limit_hint_does_not_contradict_the_reset_time():
+    assert "few minutes" not in pipeline._HINTS["rate_limited"]
