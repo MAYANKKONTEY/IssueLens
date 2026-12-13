@@ -170,28 +170,93 @@ def _analysis_to_dict(analysis: Any) -> Dict[str, Any]:
 # Input parsing / helpers
 # ---------------------------------------------------------------------------
 
-_SHORT_REF = re.compile(r"^([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+)#(\d+)$")
+_SHORT_REF = re.compile(r"^([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+)\s*#\s*(\d+)$")
+# "owner/repo/issues/5" typed or copied without the host.
+_HOSTLESS_PATH = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.\-]+/[A-Za-z]+(?:/|$)")
+# REST API form: https://api.github.com/repos/owner/repo/issues/5
+_API_ISSUE_URL = re.compile(r"^(?:https?://)?api\.github\.com/repos/([^/\s]+)/([^/\s]+)/issues/(\d+)", re.IGNORECASE)
+# Markdown link [text](url) or autolink <url>, as copied from chat apps and READMEs.
+_MD_LINK = re.compile(r"^\[[^\]]*\]\(\s*<?([^()\s>]+)>?\s*\)$")
+_WRAPPERS = (("<", ">"), ("`", "`"), ('"', '"'), ("'", "'"), ("(", ")"), ("[", "]"))
+
+# Friendly messages for GitHub links that are not issues (keyed by the URL section).
+_NOT_AN_ISSUE = {
+    "discussions": "That link points to a GitHub Discussion, not an issue. IssueLens analyzes issues "
+                   "(URLs containing /issues/<number>).",
+    "blob": "That link points to a file in the repository, not an issue. Paste the URL of an issue instead.",
+    "tree": "That link points to a folder or branch, not an issue. Paste the URL of an issue instead.",
+    "commit": "That link points to a commit, not an issue. Paste the URL of an issue instead.",
+    "commits": "That link points to the commit history, not an issue. Paste the URL of an issue instead.",
+    "releases": "That link points to a release, not an issue. Paste the URL of an issue instead.",
+    "actions": "That link points to GitHub Actions, not an issue. Paste the URL of an issue instead.",
+    "wiki": "That link points to the repository wiki, not an issue. Paste the URL of an issue instead.",
+}
+
+
+def _clean_issue_input(text: str) -> str:
+    """Undo common copy-paste noise around an issue reference.
+
+    Handles surrounding whitespace, ``<url>`` / backticks / quotes, Markdown links,
+    trailing sentence punctuation (``…/issues/5.``), ``owner/repo #5``, host-less
+    ``owner/repo/issues/5`` and REST API URLs.
+    """
+    raw = text.strip()
+    md = _MD_LINK.match(raw)
+    if md:
+        raw = md.group(1)
+    for _ in range(4):  # peel nested wrappers such as "`<url>`." or "(owner/repo#1),"
+        before = raw
+        raw = raw.rstrip(".,;:!?").strip()
+        for left, right in _WRAPPERS:
+            if len(raw) >= 2 and raw.startswith(left) and raw.endswith(right):
+                raw = raw[1:-1].strip()
+        if raw == before:
+            break
+    raw = raw.rstrip(".,;:!?)]}>'\"").strip()
+    api = _API_ISSUE_URL.match(raw)
+    if api:
+        return f"https://github.com/{api.group(1)}/{api.group(2)}/issues/{api.group(3)}"
+    short = _SHORT_REF.match(raw)
+    if short:  # owner/repo#123 -> canonical URL so the GitHub client validates the names
+        return f"https://github.com/{short.group(1)}/{short.group(2)}/issues/{short.group(3)}"
+    if "://" not in raw and not raw.lower().startswith(("github.com/", "www.github.com/")) and _HOSTLESS_PATH.match(raw):
+        return f"https://github.com/{raw}"
+    return raw
 
 
 def parse_issue_ref(text: str) -> Tuple[str, str, int]:
-    """Accept an issue/PR URL or ``owner/repo#123``; return ``(owner, repo, number)``."""
+    """Accept an issue URL or ``owner/repo#123``; return ``(owner, repo, number)``."""
     if not isinstance(text, str) or not text.strip():
         raise PipelineError("Please paste a GitHub issue link.", "invalid_url")
-    raw = text.strip()
-    if len(raw) > MAX_INPUT_CHARS:
+    if len(text.strip()) > MAX_INPUT_CHARS:
         raise PipelineError("That link is too long to be a GitHub issue URL.", "invalid_url")
+    raw = _clean_issue_input(text)
+    if not raw:
+        raise PipelineError("Please paste a GitHub issue link.", "invalid_url")
 
-    m = _SHORT_REF.match(raw)
-    if m:  # owner/repo#123 -> canonical URL so the GitHub client validates the names
-        raw = f"https://github.com/{m.group(1)}/{m.group(2)}/issues/{m.group(3)}"
     try:
         parsed = parse_github_url(raw)
     except (InvalidGitHubURLError, ValueError) as exc:
         detail = str(exc).strip() or "unrecognized format"
+        typed_host = "://" in raw or raw.lower().startswith(("github.com/", "www.github.com/")) or (
+            "." in raw.split("/", 1)[0]
+        )
+        if detail.startswith("Invalid host") and not typed_host:
+            # Free text such as "issue 5 in owner/repo": the "host" is just the first word.
+            detail = "That doesn't look like a GitHub issue link."
         if len(detail) > 240:
             detail = detail[:240] + "…"
         raise PipelineError(detail, "invalid_url") from None
     if not parsed.get("is_issue") or parsed.get("issue_number") is None:
+        section = str(parsed.get("section") or "")
+        if section in _NOT_AN_ISSUE:
+            raise PipelineError(_NOT_AN_ISSUE[section], "invalid_url")
+        if section == "issues":
+            raise PipelineError(
+                "That is the repository's issue list. Open one issue and paste its URL "
+                "(it ends in /issues/<number>).",
+                "invalid_url",
+            )
         raise PipelineError(
             "That is a repository link. Please open a specific issue and paste its URL "
             "(it contains /issues/<number>).",
@@ -244,7 +309,7 @@ def github_blob_url(full_name: str, branch: str, path: str, start: Optional[int]
     """Link to a file on GitHub at ``branch`` with an optional ``#Lstart-Lend`` anchor."""
     url = (
         f"https://github.com/{quote(full_name, safe='/')}/blob/"
-        f"{quote(branch or 'HEAD', safe='')}/{quote(path, safe='/')}"
+        f"{quote(branch or 'HEAD', safe='/')}/{quote(path, safe='/')}"
     )
     try:
         s = int(start) if start else 0
@@ -532,7 +597,10 @@ def _offline_analysis(
     engine.api_key = ""  # the engine may pick up a key from env; offline must never call the API
     synth = getattr(engine, "_synthesize_grounded_analysis", None)
     if callable(synth):
-        return synth(repo_name=repo["full_name"], issue_meta=issue, evidence_list=evidence, reason=reason)
+        kwargs: Dict[str, Any] = {}
+        if _accepts_kwarg(synth, "file_tree"):  # lets the guide name real test files and commands
+            kwargs["file_tree"] = tree
+        return synth(repo_name=repo["full_name"], issue_meta=issue, evidence_list=evidence, reason=reason, **kwargs)
     # Fallback for future engine versions: an engine with no key + demo fallback synthesizes offline
     return engine.analyze_issue(repo["full_name"], issue, readme, tree, evidence, use_demo_fallback=True)
 

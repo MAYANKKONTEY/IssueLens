@@ -60,7 +60,10 @@ def main() -> int:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            # PLAYWRIGHT_CHROMIUM_EXECUTABLE lets you use an already-installed Chrome/Chromium
+            # instead of the build `playwright install` downloads.
+            exe = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None
+            browser = p.chromium.launch(executable_path=exe)
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))

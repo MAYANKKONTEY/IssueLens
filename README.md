@@ -4,13 +4,13 @@
 
 <br>
 
-[![CI](https://github.com/MAYANKKONTEY/issue-lens-helpe/actions/workflows/ci.yml/badge.svg)](https://github.com/MAYANKKONTEY/issue-lens-helpe/actions/workflows/ci.yml)
+[![CI](https://github.com/MAYANKKONTEY/IssueLens/actions/workflows/ci.yml/badge.svg)](https://github.com/MAYANKKONTEY/IssueLens/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Gemma 4](https://img.shields.io/badge/AI-Gemma%204-4285F4?logo=google&logoColor=white)](https://aistudio.google.com/apikey)
 
-<a href="https://mayankkontey.github.io/issue-lens-helpe/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20live-in%20your%20browser-2563eb?style=for-the-badge" alt="Try it live in your browser"></a>
+<a href="https://mayankkontey.github.io/IssueLens/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20live-in%20your%20browser-2563eb?style=for-the-badge" alt="Try it live in your browser"></a>
 &nbsp;
 <a href="#-quick-start"><img src="https://img.shields.io/badge/%E2%9A%A1%20Run%20it-locally-111827?style=for-the-badge" alt="Run it locally"></a>
 
@@ -51,7 +51,8 @@ Pasting the issue into a chatbot doesn't fix that, because the chatbot has never
 - **Plain-English overview**: what the issue means, split into known / observed / hypothesis.
 - **Files & evidence**: real repo files with line-numbered snippets and GitHub deep links, marked *verified* or *inferred*.
 - **Roadmap**: investigation steps plus a file-by-file implementation plan.
-- **Test specs**: concrete scenarios with input, expected output and where the test belongs.
+- **Test specs**: concrete scenarios with input, expected output and the real test file they belong in (found in the repo tree, or a new file named after the project's conventions).
+- **Real test commands**: detected from the repo's build files (`pytest`, `go test`, `cargo test`, `npm test`, Gradle, Maven, RSpec, `dotnet test` and more), never invented.
 - **Interactive PR checklist**: files, tests, docs, regressions and PR hygiene.
 - **Export & share**: download as Markdown or JSON, or share a link like `?issue=owner/repo#123`.
 - **Grounding enforced in code**: made-up file paths are stripped, and issue text is fenced off against prompt injection.
@@ -110,14 +111,14 @@ The full export continues with the implementation plan, test specs and PR checkl
 
 ## 🚀 Quick start
 
-**Option 1: in your browser.** Open the [live version](https://mayankkontey.github.io/issue-lens-helpe/) and click a demo chip. Nothing to install.
+**Option 1: in your browser.** Open the [live version](https://mayankkontey.github.io/IssueLens/) and click a demo chip. Nothing to install.
 
 **Option 2: on your machine** (Python 3.10–3.13).
 
 1. Clone and enter the repo:
 
    ```bash
-   git clone https://github.com/MAYANKKONTEY/issue-lens-helpe.git && cd issue-lens-helpe
+   git clone https://github.com/MAYANKKONTEY/IssueLens.git && cd IssueLens
    ```
 
 2. Create a virtual environment and install the dependencies (on Windows, activate with `.venv\Scripts\Activate.ps1`):
@@ -162,7 +163,7 @@ Cache TTL, per-session limits, AI concurrency and user-supplied keys are all doc
 ## 🧭 Usage
 
 1. Open any issue in a public GitHub repo (try the `good first issue` label).
-2. Paste the URL, or the short form `owner/repo#123`, and press **Analyze**.
+2. Paste the URL, or the short form `owner/repo#123`, and press **Analyze**. Links copied with extra text also work: `<url>`, `[text](url)`, a trailing `.` or `)`, `owner/repo/issues/123` without the host, and API URLs.
 3. Read the tabs left to right: **Overview → Files & Evidence → Roadmap → Tests → PR Checklist → Export**.
 
 The UI always tells you which mode produced the guide:
@@ -221,12 +222,14 @@ python -m pytest -q
 ruff check .
 ```
 
-The suite has **353 tests** (unit, integration and Streamlit AppTest) and needs no network or API keys. Two real-browser checks also need Playwright (`pip install playwright`):
+The suite has **443 tests** (unit, integration and Streamlit AppTest) and needs no network or API keys. Two real-browser checks also need Playwright (`pip install playwright`):
 
 ```bash
 python tests/e2e/run_e2e.py        # full app against a fake GitHub server
 python tests/e2e/run_web_e2e.py    # boots the GitHub Pages build in Chromium
 ```
+
+To reuse a Chrome/Chromium you already have instead of `playwright install`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
 
 CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, a server smoke test and a Docker build on every push.
 

@@ -32,6 +32,7 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+import analyzer
 from sample_data import DEMO_SAMPLE_LABEL, SAMPLE_ISSUES
 
 logger = logging.getLogger(__name__)
@@ -592,11 +593,8 @@ class IssueAnalysisResult(BaseModel):
         # Sync 5 checklist categories if empty
         if not self.files_to_investigate:
             self.files_to_investigate = [f.file_path for f in self.relevant_files if f.file_path]
-        if not self.tests_to_run:
-            self.tests_to_run = [
-                f"{t.test_location or 'tests/'}: test {t.expected_behavior[:50]}"
-                for t in self.suggested_tests if t.expected_behavior
-            ] or ["pytest tests/", "python -m unittest discover tests"]
+        # tests_to_run is shown as shell commands, so it is never filled with made-up text here;
+        # the engine fills it from the repository tree (see analyzer.suggest_test_commands).
         if not self.documentation_to_inspect:
             self.documentation_to_inspect = ["CONTRIBUTING.md", "README.md", "Relevant module docstrings"]
         if not self.potential_regressions:
@@ -622,6 +620,11 @@ class IssueAnalysisResult(BaseModel):
             checklist.append(ChecklistItem(category="Files to Investigate", task=f"Inspect {f}", details="Verify implementation and dependencies"))
         for t in self.tests_to_run:
             checklist.append(ChecklistItem(category="Tests to Run", task=f"Run {t}", details="Ensure all tests pass cleanly"))
+        if not self.tests_to_run:
+            checklist.append(ChecklistItem(
+                category="Tests to Run", task="Run the project's test suite",
+                details="Use the test command from CONTRIBUTING.md or the README; all tests should pass.",
+            ))
         for d in self.documentation_to_inspect:
             checklist.append(ChecklistItem(category="Documentation to Inspect", task=f"Review {d}", details="Check project contribution conventions"))
         for r in self.potential_regressions:
@@ -1001,6 +1004,104 @@ def _is_minimal_body(body: Optional[str]) -> bool:
     return len(text) < 15
 
 
+# ---------------------------------------------------------------------------
+# Issue-text facts for the offline guide (quoted from the issue, never invented)
+# ---------------------------------------------------------------------------
+
+_ERROR_NAME_RE = re.compile(r"\b([A-Z][A-Za-z0-9]*(?:Error|Exception))\b")
+_EXPECTED_LINE_RE = re.compile(
+    r"^[\s>*_#\-]*expected(?:\s+(?:behaviou?r|result|outcome|output))?[\s*_]*(?:[:\-–]\s*|$)(.*)$", re.IGNORECASE
+)
+_PROSE_SKIP_RE = re.compile(r"^\s*(?:#|\||!\[|[-*]\s+\[[ xX]\]|<)")
+_FENCE_LINE_RE = re.compile(r"^\s{0,3}(```+|~~~+)")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _ellipsize(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[: max(0, limit - 1)].rstrip() + "…"
+
+
+def _prose_lines(body: str) -> List[str]:
+    """Issue body lines outside code fences and HTML comments (linear scan)."""
+    text = re.sub(r"<!--.*?-->", " ", body or "", flags=re.DOTALL)
+    out: List[str] = []
+    fence = ""
+    for line in text.replace("\r\n", "\n").split("\n")[:800]:
+        m = _FENCE_LINE_RE.match(line)
+        if m:
+            marker = m.group(1)[0]
+            if not fence:
+                fence = marker
+                continue
+            if marker == fence:
+                fence = ""
+                continue
+        if not fence:
+            out.append(line)
+    return out
+
+
+def _issue_excerpt(body: Optional[str], limit: int = 360) -> str:
+    """First sentences of the issue's own prose (no code, headings, tables or checklists)."""
+    kept = [ln.strip() for ln in _prose_lines(body or "") if ln.strip() and not _PROSE_SKIP_RE.match(ln)]
+    text = re.sub(r"\s+", " ", " ".join(kept)).replace("**", "").strip()
+    if not text:
+        return ""
+    excerpt = ""
+    for sentence in _SENTENCE_SPLIT_RE.split(text):
+        if excerpt and len(excerpt) + len(sentence) + 1 > limit:
+            break
+        excerpt = f"{excerpt} {sentence}".strip()
+        if len(excerpt) >= limit * 0.6:
+            break
+    return _ellipsize(excerpt, limit)
+
+
+def _issue_expected_behavior(body: Optional[str], limit: int = 280) -> str:
+    """The issue's own "Expected: ..." statement, if it has one."""
+    lines = _prose_lines(body or "")
+    for i, line in enumerate(lines):
+        m = _EXPECTED_LINE_RE.match(line)
+        if not m:
+            continue
+        text = m.group(1).strip(" *_")
+        if not text:  # "## Expected behavior" heading: the statement is on the next prose line
+            for nxt in lines[i + 1:i + 6]:
+                if nxt.strip() and not nxt.lstrip().startswith("#"):
+                    text = nxt.strip(" *_>-")
+                    break
+        if text:
+            return _ellipsize(re.sub(r"\s+", " ", text), limit)
+    return ""
+
+
+_FEATURE_LABEL_RE = re.compile(r"enhancement|feature|improvement|proposal|request|idea", re.IGNORECASE)
+_BUG_LABEL_RE = re.compile(r"bug|crash|regression|defect|broken|error", re.IGNORECASE)
+_FEATURE_TITLE_RE = re.compile(
+    r"^\s*(?:\[[^\]]{0,40}\]\s*)?(?:feat(?:ure)?(?:\([^)]{0,40}\))?\s*:\s*)?"
+    r"(?:add|adding|support|implement|allow|introduce|enable|expose|provide|create|make|improve|extend|new)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_feature_request(title: str, labels: List[str], errors: List[str]) -> bool:
+    """True for "please add X" issues, so the guide talks about building, not fixing."""
+    if errors or any(_BUG_LABEL_RE.search(lbl) for lbl in labels):
+        return False
+    return any(_FEATURE_LABEL_RE.search(lbl) for lbl in labels) or bool(_FEATURE_TITLE_RE.match(title))
+
+
+def _issue_error_names(*texts: Any, limit: int = 3) -> List[str]:
+    found: List[str] = []
+    for t in texts:
+        for name in _ERROR_NAME_RE.findall(str(t or "")[:20000]):
+            if name not in found and name not in ("Error", "Exception"):
+                found.append(name)
+            if len(found) >= limit:
+                return found
+    return found
+
+
 class _PathResolver:
     """Resolve model-suggested paths against the known repository paths."""
 
@@ -1295,6 +1396,8 @@ class GemmaEngine:
         )
         tree_text = "\n".join(tree_paths) if tree_paths else "(file tree unavailable)"
         tree_note = f"Showing {len(tree_paths)} of {len(file_tree)} repository paths (most relevant subset)."
+        detected_cmds = analyzer.detect_test_commands(file_tree)
+        test_cmd_text = ", ".join(detected_cmds) if detected_cmds else "none detected"
 
         shown_model = model_name or self.model_name
         prompt = f"""You are IssueLens, a careful senior open-source maintainer and mentor (model: {shown_model}).
@@ -1314,6 +1417,7 @@ README excerpt:
 
 Repository file tree. {tree_note}
 {_block("FILE_TREE", tree_text)}
+Test command(s) detected from the repository's build files: {_escape_delimiters(test_cmd_text)}
 
 ===================
 GITHUB ISSUE #{_escape_delimiters(number)}
@@ -1349,7 +1453,8 @@ INSTRUCTIONS & ACCURACY RULES
    - what_is_hypothesis: suspected root causes, clearly marked as unconfirmed.
    - what_to_investigate_next: concrete next steps, functions, or breakpoints.
 4. TESTS: For test_location use an existing test file from the FILE_TREE, or the exact text
-   "Undiscoverable in repository tree - check tests/". Never invent test files.
+   "Undiscoverable in repository tree - check tests/". Never invent test files. For tests_to_run use the
+   detected test command(s) above (optionally narrowed to one test file); if none were detected, return [].
 5. Never invent function names, code, line numbers or maintainer statements. Say clearly when evidence is
    insufficient, and lower your stated confidence accordingly.
 
@@ -1719,7 +1824,8 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
                     logger.info("Malformed JSON from %s; attempting one repair call.", model)
                     repaired = self._generate_with_retries(client, model, self._build_repair_prompt(text), deadline)
                     result = self.parse_and_validate(repaired, **parse_kwargs)
-                return self._finalize_live_result(result, issue_meta, tree_truncated)
+                result = self._finalize_live_result(result, issue_meta, tree_truncated)
+                return self._fill_tests_from_tree(result, file_tree, evidence_list)
             except (InvalidAPIKeyError, GemmaQuotaExceededError):
                 raise
             except GemmaAPIError as e:
@@ -1727,6 +1833,34 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
                 logger.warning("Gemma model %s failed: %s", model, _redact(e, self.api_key))
                 continue
         raise last_error or GemmaAPIError("Gemma 4 generation failed: no model available.")
+
+    @staticmethod
+    def _fill_tests_from_tree(
+        result: IssueAnalysisResult, file_tree: List[str], evidence_list: List[Dict[str, Any]]
+    ) -> IssueAnalysisResult:
+        """Replace missing test locations / commands with ones found in the repository tree."""
+        if not file_tree:
+            return result
+        sources = [
+            _normalize_path(e.get("path")) for e in evidence_list
+            if e.get("path") and not analyzer.is_test_path(str(e.get("path")))
+        ]
+        related = ""
+        for src in sources[:3]:
+            found = analyzer.find_related_tests(file_tree, src, limit=1)
+            if found:
+                related = found[0]
+                break
+        if related:
+            for test in result.suggested_tests:
+                loc = (test.test_location or "").strip().lower()
+                # Fill only blanks and the generic placeholder; keep a model's specific new-file suggestion.
+                if not loc or (loc.startswith("undiscoverable") and "suggested:" not in loc):
+                    test.test_location = related
+                    test.test_location_note = related
+        if not result.tests_to_run:
+            result.tests_to_run = analyzer.suggest_test_commands(file_tree, related or None)
+        return result
 
     @staticmethod
     def _finalize_live_result(
@@ -1784,7 +1918,7 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
                 )
             return self._fallback_result(
                 cache_key, repo_name, issue_meta, evidence_list,
-                reason="no Gemini API key configured", tree_truncated=tree_truncated,
+                reason="no Gemini API key configured", tree_truncated=tree_truncated, file_tree=file_tree,
             )
 
         try:
@@ -1801,7 +1935,8 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
                 raise GemmaAPIError(f"Unexpected analysis failure ({type(e).__name__}): {_redact(e, self.api_key)}") from None
             reason = f"live Gemma call failed unexpectedly ({type(e).__name__})"
         return self._fallback_result(
-            cache_key, repo_name, issue_meta, evidence_list, reason=reason, tree_truncated=tree_truncated
+            cache_key, repo_name, issue_meta, evidence_list, reason=reason, tree_truncated=tree_truncated,
+            file_tree=file_tree,
         )
 
     def _fallback_result(
@@ -1812,11 +1947,13 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
         evidence_list: List[Dict[str, Any]],
         reason: str,
         tree_truncated: bool = False,
+        file_tree: Optional[List[str]] = None,
     ) -> IssueAnalysisResult:
         if cache_key in SAMPLE_ISSUES:
             return self._load_demo_sample(cache_key, reason=reason)
         result = self._synthesize_grounded_analysis(
-            repo_name=repo_name, issue_meta=issue_meta, evidence_list=evidence_list, reason=reason
+            repo_name=repo_name, issue_meta=issue_meta, evidence_list=evidence_list, reason=reason,
+            file_tree=file_tree,
         )
         result.tree_truncated = bool(tree_truncated)
         return result
@@ -1843,21 +1980,33 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
         issue_meta: Any,
         evidence_list: List[Dict[str, Any]],
         reason: str = "Grounded offline synthesis",
+        file_tree: Optional[List[str]] = None,
     ) -> IssueAnalysisResult:
-        """Deterministic, template-based analysis built ONLY from retrieved evidence (no AI model)."""
+        """Deterministic guide built ONLY from the issue text, retrieved evidence and the file tree (no AI).
+
+        Everything stated as fact is either quoted from the issue or observed in the retrieved
+        code; file paths come from the evidence or the repository tree, never from templates.
+        """
         issue_meta = self._normalize_issue_meta(issue_meta)
-        title = str(issue_meta.get("title") or "Issue")
+        tree = [p for p in (file_tree or []) if isinstance(p, str) and p]
+        title = str(issue_meta.get("title") or "Issue").strip() or "Issue"
         issue_num = issue_meta.get("number") or issue_meta.get("issue_number") or ""
         labels_raw = issue_meta.get("labels") or []
         labels = [str(lbl) for lbl in (labels_raw if isinstance(labels_raw, (list, tuple)) else [labels_raw])]
-        body_text = issue_meta.get("body") or ""
+        body_text = str(issue_meta.get("body") or "")
         is_empty = _is_minimal_body(body_text)
+        excerpt = "" if is_empty else _issue_excerpt(body_text)
+        expected = "" if is_empty else _issue_expected_behavior(body_text)
+        errors = _issue_error_names(title, body_text)
+        is_feature = _is_feature_request(title, labels, errors)
+        expected_clause = expected.rstrip(" .")  # for use inside a sentence
 
-        # Build relevant files from actual retrieved evidence only
+        # Relevant files: retrieved evidence only, in retrieval order
+        evidence = [e for e in (evidence_list or []) if isinstance(e, dict) and e.get("path")][:4]
         relevant_files: List[FileEvidenceItem] = []
-        for ev in [e for e in (evidence_list or []) if isinstance(e, dict) and e.get("path")][:4]:
+        for ev in evidence:
             has_content = ev.get("has_content", True) is not False
-            ref_str = f"Lines {ev.get('start_line', 1)}-{ev.get('end_line', 1)}" if ev.get("has_content") else "Repository tree"
+            ref_str = f"Lines {ev.get('start_line', 1)}-{ev.get('end_line', 1)}" if has_content else "Repository tree"
             conf_type = "verified" if _coerce_confidence(ev.get("confidence_type")) == "verified" else "inferred"
             why = ev.get("why_relevant") or f"Path or content matched keywords from '{title[:40]}'"
             relevant_files.append(
@@ -1872,110 +2021,251 @@ Respond with ONLY one valid JSON object (no markdown fences, no prose) with exac
                 )
             )
 
-        has_files = bool(relevant_files)
-        primary_file = relevant_files[0].file_path if has_files else ""
-        primary_ref = f"`{primary_file}`" if has_files else "the files most related to the issue title"
+        # Where the fix most likely goes: files named in the issue, then files whose content
+        # matched, before path-only matches; test files are where the *test* goes, not the fix.
+        def _primary_rank(item: Tuple[int, Dict[str, Any]]) -> Tuple[int, int, int, int]:
+            idx, ev = item
+            return (
+                1 if analyzer.is_test_path(str(ev["path"])) else 0,
+                0 if ev.get("explicit_mention") else 1,
+                0 if _coerce_confidence(ev.get("confidence_type")) == "verified" else 1,
+                idx,
+            )
+
+        primary_ev = min(enumerate(evidence), key=_primary_rank)[1] if evidence else None
+        primary_file = _normalize_path(primary_ev["path"]) if primary_ev else ""
+        primary_ref = f"`{primary_file}`" if primary_file else "the files most related to the issue title"
+        primary_verified = bool(primary_ev) and _coerce_confidence(primary_ev.get("confidence_type")) == "verified"
+        match_lines = [int(n) for n in (primary_ev or {}).get("match_lines") or [] if str(n).isdigit()]
+        focus = (primary_ev or {}).get("focus_line")
+        focus_line = int(focus) if str(focus or "").isdigit() else (match_lines[0] if match_lines else 0)
+        found_kws = [str(k) for k in (primary_ev or {}).get("verified_keywords") or [] if str(k).strip()][:3]
+        near = f" around line {focus_line}" if primary_verified and focus_line else ""
         verified_count = sum(1 for f in relevant_files if f.confidence_type == "verified")
+
+        # Tests: a related existing test file and the repository's own test command, when the tree shows them
+        test_loc, test_exists = analyzer.suggest_test_location(tree, primary_file) if primary_file and tree else ("", False)
+        commands = analyzer.suggest_test_commands(tree, test_loc if test_exists else None)
+        suite_cmds = analyzer.detect_test_commands(tree)  # whole-suite commands (no single-file variant)
+        if test_exists:
+            test_loc_label = test_loc
+        elif test_loc:
+            test_loc_label = f"(new file) {test_loc}"
+        else:
+            test_loc_label = "No matching test folder found in the repository tree - check CONTRIBUTING.md"
+        has_contributing = any(p.rsplit("/", 1)[-1].lower().startswith("contributing") for p in tree)
+        error_ref = f"`{errors[0]}`" if errors else "the reported behavior"
+
+        known = [f"Title: {title}"]
+        if excerpt:
+            known.append(f"The issue says: {excerpt}")
+        if errors:
+            known.append("Error(s) mentioned: " + ", ".join(f"`{e}`" for e in errors))
+        if expected:
+            known.append(f"Expected behavior (from the issue): {expected}")
+        known.append(
+            f"Reported by @{issue_meta.get('author', 'unknown')} on {repo_name} · state: "
+            f"{issue_meta.get('state', 'open')} · labels: {', '.join(labels) if labels else 'none'}"
+        )
+        if is_empty:
+            known.append("The issue has little or no description, so this guide relies on the title.")
+
+        observed: List[str] = []
+        for ev in evidence:
+            path = _normalize_path(ev["path"])
+            kws = [str(k) for k in ev.get("verified_keywords") or [] if str(k).strip()][:3]
+            lines = [str(n) for n in ev.get("match_lines") or []][:3]
+            if ev.get("has_content", True) is False:
+                observed.append(f"`{path}` matched by its path, but its content could not be fetched.")
+            elif _coerce_confidence(ev.get("confidence_type")) == "verified" and kws:
+                where = f" (line{'s' if len(lines) > 1 else ''} {', '.join(lines)})" if lines else ""
+                observed.append(f"`{path}` contains {', '.join(f'`{k}`' for k in kws)}{where}.")
+            else:
+                observed.append(f"`{path}` matches by file path only; no issue keyword was found in its content.")
+        if not observed:
+            observed.append("No repository file matched the issue keywords.")
+
+        if is_feature:
+            first_hyp = f"Hypothesis (unconfirmed): the requested change belongs in {primary_ref}{near}."
+        elif primary_file and errors and primary_verified:
+            first_hyp = f"Hypothesis (unconfirmed): {error_ref} is raised by code in {primary_ref}{near}."
+        else:
+            first_hyp = f"Hypothesis (unconfirmed): the behavior described in '{title[:80]}' originates in {primary_ref}{near}."
+        hypotheses = [
+            first_hyp,
+            "Hypothesis (unconfirmed): the existing code can be extended there without changing current behavior."
+            if is_feature else
+            "Hypothesis (unconfirmed): an unhandled edge case or input the code does not expect causes the reported behavior.",
+        ]
+
+        look_for = f" and look for {', '.join(f'`{k}`' for k in found_kws)}" if found_kws else ""
+        baseline_cmd = f"`{suite_cmds[0]}`" if suite_cmds else "the project's test command (see CONTRIBUTING.md or the README)"
+        investigation = [
+            InvestigationStep(
+                step_number=1,
+                action="Read the candidate code",
+                details=(
+                    f"Open {primary_ref}{near}{look_for}, then skim the other files in Files & Evidence."
+                    if primary_file else
+                    f"Search `{repo_name}` for the words in the issue title; no file matched automatically."
+                ),
+            ),
+            InvestigationStep(
+                step_number=2,
+                action="Try the current behavior" if is_feature else "Reproduce the issue locally",
+                details=(
+                    "Run the related code locally to see what is missing today"
+                    + (f"; the issue asks for: {expected_clause}" if expected_clause else "")
+                    + "."
+                    if is_feature else
+                    f"Write a minimal script or test that triggers {error_ref}"
+                    + (f"; the issue expects: {expected_clause}" if expected_clause else "")
+                    + "."
+                ),
+            ),
+            InvestigationStep(
+                step_number=3,
+                action="Run the existing tests",
+                details=f"Run {baseline_cmd} before changing anything, so you know the starting point is green.",
+            ),
+        ]
+
+        plan = [
+            ImplementationStep(
+                step_number=1,
+                target_file=primary_file or "(to be determined after investigation)",
+                description=(
+                    f"Implement the requested change in {primary_ref}{near}."
+                    if is_feature else f"Fix the logic in {primary_ref}{near} that causes {error_ref}."
+                ),
+                code_change_summary=(
+                    ("Build it in small steps and keep existing behavior unchanged" if is_feature else
+                     "Make a minimal, targeted change once the root cause is confirmed")
+                    + (f"; the result should match the issue's expectation: {expected_clause}" if expected_clause else "")
+                    + "."
+                ),
+            ),
+            ImplementationStep(
+                step_number=2,
+                target_file=(test_loc_label if test_loc else primary_file) or "(to be determined after investigation)",
+                description=(
+                    (f"Add a test for the new behavior from issue #{issue_num}" if is_feature else
+                     f"Add a regression test for issue #{issue_num}")
+                    + (f" in the existing `{test_loc}`." if test_exists else
+                       f" in a new file next to the existing tests ({test_loc})." if test_loc else
+                       " that fails before your fix and passes after it.")
+                ),
+                code_change_summary=(
+                    "The test should fail on the current code and pass with your change."
+                ),
+            ),
+        ]
+
+        tests = [
+            TestCaseItem(
+                expected_behavior=expected or (
+                    f"The new behavior requested in issue #{issue_num} works" if is_feature else
+                    f"The problem described in issue #{issue_num} no longer occurs"
+                ),
+                input_scenario=(
+                    f"The input or steps from the issue that currently lead to {error_ref}"
+                    if errors else
+                    f"A scenario that uses the behavior requested in '{title[:80]}'"
+                    if is_feature else f"Reproduce the scenario described in '{title[:80]}'"
+                ),
+                expected_output=expected or (
+                    f"No `{errors[0]}` is raised" if errors else
+                    "The new behavior works as the issue describes" if is_feature else "The reported problem is gone"
+                ),
+                test_location=test_loc_label,
+            ),
+            TestCaseItem(
+                expected_behavior="Existing behavior keeps working",
+                input_scenario="The repository's existing test suite",
+                expected_output="All existing tests still pass",
+                test_location=(test_loc if test_exists else "Whole test suite"),
+            ),
+        ]
+
+        checklist = [
+            ChecklistItem(
+                category="Pull Request Preparation",
+                task=f"Fork {repo_name} and create a feature branch",
+                details=f"Run `git checkout -b fix/issue-{issue_num}`",
+            ),
+            ChecklistItem(
+                category="Documentation to Inspect",
+                task="Read CONTRIBUTING.md" if has_contributing else "Read the README's development notes",
+                details="Follow the project's conventions for code style, tests and commit messages.",
+            ),
+            ChecklistItem(
+                category="Files to Investigate",
+                task=f"Implement the fix in {primary_file}" if primary_file else "Find and fix the responsible code",
+                details=f"Apply a minimal, targeted change in {primary_ref}.",
+            ),
+            ChecklistItem(
+                category="Tests to Run",
+                task="Add a regression test",
+                details=f"Location: {test_loc_label}" if test_loc else "Place it next to the project's existing tests.",
+            ),
+            ChecklistItem(
+                category="Tests to Run",
+                task=f"Run {suite_cmds[0]}" if suite_cmds else "Run the test suite and linter",
+                details="Everything should pass before you open the pull request.",
+            ),
+            ChecklistItem(
+                category="Pull Request Preparation",
+                task="Submit Pull Request",
+                details=f"Link the issue using `Fixes #{issue_num}` in the PR description.",
+            ),
+        ]
+
+        summary = f"Issue #{issue_num} in {repo_name}: '{title}'."
+        if excerpt:
+            summary += f" {excerpt}"
+        elif is_empty:
+            summary += " The issue has no description beyond its title."
+        if is_feature:
+            beginner = f"Someone asked for a change in `{repo_name}`: '{title}'."
+            if expected_clause:
+                beginner += f" What they want: {expected_clause}."
+            where = (f"the best starting point is {primary_ref}{near}" if primary_file else
+                     "no file matched automatically, so start by searching the repository for the words in the title")
+            beginner += (
+                f" Your job: find where this belongs ({where}), build it in small steps, and add a test that "
+                "shows it works."
+            )
+        else:
+            beginner = f"Someone reported a problem in `{repo_name}`: '{title}'."
+            if errors:
+                beginner += f" The code ends up raising {error_ref}."
+            if expected_clause:
+                beginner += f" What should happen instead: {expected_clause}."
+            where = (f"the best starting point is {primary_ref}{near}" if primary_file else
+                     "no file matched automatically, so start by searching the repository for the words in the title")
+            beginner += f" Your job: find where this happens ({where}), make a small fix, and add a test that proves it works."
 
         return IssueAnalysisResult(
             issue_title=title,
-            issue_summary=(
-                f"Issue #{issue_num} in {repo_name}: '{title}'. This is an automated keyword-based summary; "
-                "read the issue text for the precise problem statement."
-            ),
-            beginner_explanation=(
-                f"This issue in `{repo_name}` is titled '{title}'. To contribute, start by reproducing the "
-                f"reported behavior locally, then read {primary_ref} to understand the code involved and "
-                "check your understanding against the repository's tests."
-            ),
-            what_is_known=(
-                f"- Reported on repository: {repo_name}\n"
-                f"- Issue state: {issue_meta.get('state', 'open')}\n"
-                f"- Assigned labels: {', '.join(labels) if labels else 'None'}\n"
-                f"- Author: @{issue_meta.get('author', 'unknown')}"
-                + ("\n- The issue has little or no description." if is_empty else "")
-            ),
+            issue_summary=summary,
+            beginner_explanation=beginner,
+            what_is_known="\n".join(f"- {k}" for k in known),
             what_is_observed_in_code=(
-                f"- Keyword search retrieved {len(relevant_files)} candidate file(s); "
-                f"{verified_count} contain text matching the issue keywords.\n"
-                + (f"- Highest-ranked candidate: `{primary_file}`." if has_files else "- No source file matched the issue keywords.")
+                f"- Keyword search retrieved {len(relevant_files)} candidate file(s); {verified_count} contain "
+                "text matching the issue keywords.\n" + "\n".join(f"- {o}" for o in observed)
             ),
-            problem_hypotheses=[
-                f"Hypothesis (unconfirmed): the behavior described in '{title[:60]}' originates in {primary_ref}.",
-                "Hypothesis (unconfirmed): an unhandled edge case or parameter mismatch causes the reported behavior.",
-            ],
+            problem_hypotheses=hypotheses,
             relevant_files=relevant_files,
-            investigation_steps=[
-                InvestigationStep(
-                    step_number=1,
-                    action="Clone repository and inspect candidate files",
-                    details=f"Clone `{repo_name}` and read {primary_ref}" + (" around the retrieved lines." if has_files else "."),
-                ),
-                InvestigationStep(
-                    step_number=2,
-                    action="Reproduce the issue locally",
-                    details=f"Write a minimal reproduction of the scenario described in #{issue_num}.",
-                ),
-                InvestigationStep(
-                    step_number=3,
-                    action="Run existing test suite",
-                    details="Run the project's test command (e.g. pytest or npm test) to establish a passing baseline.",
-                ),
-            ],
-            implementation_plan=[
-                ImplementationStep(
-                    step_number=1,
-                    target_file=primary_file or "(to be determined after investigation)",
-                    description=f"Locate and adjust the logic responsible for the reported behavior in {primary_ref}.",
-                    code_change_summary="Make a minimal, targeted change once the root cause is confirmed.",
-                ),
-                ImplementationStep(
-                    step_number=2,
-                    target_file=primary_file or "(to be determined after investigation)",
-                    description="Ensure backwards compatibility and consistent error reporting.",
-                    code_change_summary="Avoid breaking existing API contracts or callers.",
-                ),
-            ],
-            suggested_tests=[
-                TestCaseItem(
-                    scenario=f"Verify scenario in issue #{issue_num}",
-                    input_example=f"Reproduce the input described in '{title[:50]}'",
-                    expected_output="The reported problem no longer occurs",
-                    test_location_note="Undiscoverable in repository tree - check tests/",
-                ),
-                TestCaseItem(
-                    scenario="Regression test for existing behavior",
-                    input_example="Existing test suite",
-                    expected_output="Existing tests continue to pass",
-                    test_location_note="Run complete test suite",
-                ),
-            ],
-            contribution_checklist=[
-                ChecklistItem(
-                    category="Pull Request Preparation",
-                    task=f"Fork {repo_name} and create a feature branch",
-                    details=f"Run `git checkout -b fix/issue-{issue_num}`",
-                ),
-                ChecklistItem(
-                    category="Files to Investigate",
-                    task="Implement fix in the responsible file",
-                    details=f"Apply minimal, surgical changes in {primary_ref}.",
-                ),
-                ChecklistItem(
-                    category="Tests to Run",
-                    task="Run test suite and linter",
-                    details="Ensure the test suite and lint checks pass.",
-                ),
-                ChecklistItem(
-                    category="Pull Request Preparation",
-                    task="Submit Pull Request",
-                    details=f"Link the issue using `Fixes #{issue_num}` in the PR description.",
-                ),
-            ],
+            investigation_steps=investigation,
+            implementation_plan=plan,
+            suggested_tests=tests,
+            tests_to_run=commands,
+            documentation_to_inspect=(["CONTRIBUTING.md", "README.md"] if has_contributing else ["README.md"]),
+            contribution_checklist=checklist,
             confidence_and_limitations=(
-                "OFFLINE DETERMINISTIC SYNTHESIS: this report was generated from templates and keyword-matched "
-                f"repository evidence only; it was NOT produced by Gemma ({reason}). Confidence is low: "
-                "hypotheses are generic and must be confirmed by reading the code and running the tests."
+                "OFFLINE DETERMINISTIC SYNTHESIS: this report was generated from templates, the issue text and "
+                f"keyword-matched repository evidence only; it was NOT produced by Gemma ({reason}). Confidence is "
+                "low: hypotheses are generic and must be confirmed by reading the code and running the tests."
             ),
             is_empty_issue=is_empty,
             raw_model_name=OFFLINE_SYNTHESIS_LABEL,

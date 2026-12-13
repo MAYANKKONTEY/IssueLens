@@ -497,7 +497,13 @@ def test_no_key_unknown_issue_returns_labelled_offline_synthesis():
     assert "NOT produced by Gemma" in result.confidence_and_limitations
     evidence_paths = {e["path"] for e in EVIDENCE}
     assert {f.file_path for f in result.relevant_files} <= evidence_paths
-    assert {s.target_file for s in result.implementation_plan} <= evidence_paths
+    # Plan targets are grounded: retrieved files or files that exist in the repository tree
+    # (the regression-test step points at the existing tests/test_core.py).
+    assert {s.target_file for s in result.implementation_plan} <= evidence_paths | set(FILE_TREE)
+    assert result.implementation_plan[0].target_file == "src/pkg/core.py"
+    assert result.suggested_tests[0].test_location == "tests/test_core.py"
+    assert result.tests_to_run == ["python -m pytest tests/test_core.py", "python -m pytest"]
+    assert "`IndexError`" in result.what_is_known  # quoted from the issue body
 
 
 def test_offline_synthesis_with_no_evidence_invents_no_files():

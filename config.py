@@ -39,7 +39,7 @@ from typing import Any, Optional
 logger = logging.getLogger("issuelens.config")
 
 APP_VERSION = "2.0.0"
-REPO_URL = "https://github.com/MAYANKKONTEY/issue-lens-helpe"
+REPO_URL = "https://github.com/MAYANKKONTEY/IssueLens"
 
 _TRUE = {"1", "true", "yes", "on", "y", "t"}
 _FALSE = {"0", "false", "no", "off", "n", "f"}

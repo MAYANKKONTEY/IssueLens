@@ -1237,6 +1237,8 @@ def extract_evidence_snippets(
                         merged = True  # overlapping but no room: anchor already shown nearby
                     if line_no >= win["start"] and line_no <= win["end"]:
                         win["is_def"] = win["is_def"] or is_def
+                        if is_def and not win["anchor_def"]:  # a definition beats an earlier plain mention
+                            win["anchor"], win["anchor_def"] = line_no, True
                     break
             if merged:
                 continue
@@ -1255,7 +1257,8 @@ def extract_evidence_snippets(
                     end = total_lines
                     start = max(1, end - remaining + 1)
                 length = end - start + 1
-            windows.append({"start": start, "end": end, "score": score, "is_def": is_def})
+            windows.append({"start": start, "end": end, "score": score, "is_def": is_def,
+                            "anchor": line_no, "anchor_def": is_def})
             total_used += length
 
     # Windows may have grown into each other: merge any that now overlap.
@@ -1264,6 +1267,8 @@ def extract_evidence_snippets(
     for win in windows:
         if combined and win["start"] <= combined[-1]["end"]:
             last = combined[-1]
+            if (win["anchor_def"], win["score"]) > (last["anchor_def"], last["score"]):
+                last["anchor"], last["anchor_def"] = win["anchor"], win["anchor_def"]
             last["end"] = max(last["end"], win["end"])
             last["score"] = max(last["score"], win["score"])
             last["is_def"] = last["is_def"] or win["is_def"]
@@ -1296,6 +1301,8 @@ def extract_evidence_snippets(
             "confidence_type": "verified" if verified_list else "inferred",
             "verified_keywords": verified_list,
             "match_lines": match_lines[:20],
+            # The single most relevant line: a definition of an issue identifier when there is one.
+            "focus_line": win["anchor"],
             "has_definition": bool(win["is_def"]),
             "_score": win["score"],
         })
@@ -1316,6 +1323,7 @@ def extract_evidence_snippets(
             "confidence_type": "inferred",
             "verified_keywords": [],
             "match_lines": [],
+            "focus_line": None,
             "has_definition": False,
         })
 
@@ -1432,6 +1440,7 @@ def build_repository_evidence(
                 "explicit_mention": explicit,
                 "verified_keywords": [],
                 "match_lines": [],
+                "focus_line": None,
                 "snippets": [],
                 "fetch_error": error,
             })
@@ -1460,9 +1469,10 @@ def build_repository_evidence(
         )
         if explicit:
             why_text = "Explicitly referenced in the issue. " + why_text
-        if primary and conf_type == "verified" and primary.get("match_lines"):
+        focus = (primary.get("focus_line") or (primary.get("match_lines") or [None])[0]) if primary else None
+        if primary and conf_type == "verified" and focus:
             shown = ", ".join(f"`{k}`" for k in primary["verified_keywords"][:3])
-            why_text += f" — {shown} found at L{primary['match_lines'][0]}"
+            why_text += f" — {shown} found at L{focus}"
         elif primary and real_matched:
             why_text += " — path match only; no identifier found in file content (inferred)"
 
@@ -1483,11 +1493,192 @@ def build_repository_evidence(
             "explicit_mention": explicit,
             "verified_keywords": primary["verified_keywords"] if primary else [],
             "match_lines": primary["match_lines"] if primary else [],
+            "focus_line": focus if conf_type == "verified" else None,
             "snippets": snippets,
             "fetch_error": error,
         })
 
     return evidence_list
+
+
+# ---------------------------------------------------------------------------
+# Test discovery (deterministic, from the file tree only)
+# ---------------------------------------------------------------------------
+
+# Root-level manifest -> the command that project type uses to run its tests.
+_ROOT_TEST_COMMANDS: Tuple[Tuple[str, str], ...] = (
+    ("go.mod", "go test ./..."),
+    ("cargo.toml", "cargo test"),
+    ("pom.xml", "mvn test"),
+    ("mix.exs", "mix test"),
+    ("package.swift", "swift test"),
+    ("pubspec.yaml", "dart test"),
+    ("phpunit.xml", "vendor/bin/phpunit"),
+    ("phpunit.xml.dist", "vendor/bin/phpunit"),
+)
+_PY_TEST_MARKERS = {"pytest.ini", "conftest.py", "tox.ini", "noxfile.py"}
+_TEST_PREFIX_RE = re.compile(r"^(?:tests?[_\-])", re.IGNORECASE)
+_TEST_SUFFIX_RE = re.compile(r"[_.\-](?:tests?|spec)$", re.IGNORECASE)
+_CAMEL_TEST_SUFFIX_RE = re.compile(r"(?<=[a-z0-9])(?:Tests?|Spec)$")  # ConfigTest, ParserSpec
+_GENERIC_STEMS = {"__init__", "index", "main", "mod", "lib", "__main__", "init"}
+_SOURCE_ROOTS = {"src", "lib", "app", "pkg", "cmd", "source", "sources", "internal"}
+
+
+def is_test_path(path: str) -> bool:
+    """True for files under test folders or named like tests (``test_x.py``, ``x.spec.ts``...)."""
+    return _path_category(str(path or "").replace("\\", "/").lower()) == "test"
+
+
+def detect_test_commands(file_tree: Sequence[str], max_commands: int = 3) -> List[str]:
+    """Return the commands this repository most likely uses to run its tests.
+
+    Purely structural: looks at root-level manifests (``package.json``, ``go.mod``,
+    ``Cargo.toml``...) and at Python test files. Returns ``[]`` when nothing is
+    recognizable, so callers never present an invented command as a fact.
+    """
+    if not file_tree:
+        return []
+    paths = [p.replace("\\", "/") for p in file_tree if isinstance(p, str) and p]
+    lowered = [p.lower() for p in paths]
+    root = {p for p in lowered if "/" not in p}
+    commands: List[str] = []
+
+    def add(cmd: str) -> None:
+        if cmd not in commands:
+            commands.append(cmd)
+
+    has_py_tests = any(
+        p.endswith(".py") and (is_test_path(p) or p.rsplit("/", 1)[-1] in _PY_TEST_MARKERS) for p in lowered
+    )
+    if has_py_tests or root & _PY_TEST_MARKERS:
+        add("tox" if "tox.ini" in root and "pytest.ini" not in root and not has_py_tests else "python -m pytest")
+    if "package.json" in root:
+        if "pnpm-lock.yaml" in root:
+            add("pnpm test")
+        elif "bun.lockb" in root or "bun.lock" in root:
+            add("bun test")
+        else:
+            add("npm test")
+    for manifest, cmd in _ROOT_TEST_COMMANDS:
+        if manifest in root:
+            add(cmd)
+    if "build.gradle" in root or "build.gradle.kts" in root:
+        add("./gradlew test" if "gradlew" in root else "gradle test")
+    if "gemfile" in root:
+        if any(p.startswith("spec/") for p in lowered):
+            add("bundle exec rspec")
+        elif any(p.startswith("test/") for p in lowered):
+            add("bundle exec rake test")
+    if any(p.endswith((".sln", ".csproj", ".fsproj")) for p in root):
+        add("dotnet test")
+    return commands[: max(0, max_commands)]
+
+
+def _test_subject(stem: str) -> str:
+    """``test_config`` / ``config_test`` / ``config.spec`` / ``ConfigTest`` -> ``config``.
+
+    ``stem`` must keep its original case so ``ConfigTest`` is recognised while
+    words that merely end in "test" (``latest``, ``contest``) are left alone.
+    """
+    s = _TEST_PREFIX_RE.sub("", stem)
+    s = _TEST_SUFFIX_RE.sub("", s)
+    s = _CAMEL_TEST_SUFFIX_RE.sub("", s)
+    return _compact(s.lower())
+
+
+def find_related_tests(file_tree: Sequence[str], source_path: str, limit: int = 3) -> List[str]:
+    """Existing test files that most likely test ``source_path`` (best match first).
+
+    A test matches when its name, with test prefixes/suffixes removed, equals the
+    source file's stem (``config.py`` <- ``tests/test_config.py``,
+    ``config_test.go``, ``config.spec.ts``, ``ConfigTest.java``). For generic stems
+    such as ``__init__.py`` or ``index.js`` the parent folder name is used instead.
+    """
+    if not file_tree or not source_path:
+        return []
+    src = source_path.replace("\\", "/").strip("/")
+    segments = src.lower().split("/")
+    stem = os.path.splitext(segments[-1])[0]
+    if stem in _GENERIC_STEMS and len(segments) > 1 and segments[-2] not in _SOURCE_ROOTS:
+        stem = segments[-2]
+    subject = _compact(stem)
+    if len(subject) < 2 or is_test_path(src.lower()):
+        return []
+    src_dirs = segments[:-1]
+    matches: List[Tuple[int, int, str]] = []
+    for p in file_tree:
+        if not isinstance(p, str) or not p:
+            continue
+        low = p.replace("\\", "/").lower()
+        if low == src.lower() or not is_test_path(low) or is_ignored_path(low):
+            continue
+        tstem = os.path.splitext(p.replace("\\", "/").rsplit("/", 1)[-1])[0]
+        if _test_subject(tstem) != subject:
+            continue
+        tdirs = low.split("/")[:-1]
+        shared = len(set(tdirs) & set(src_dirs))
+        matches.append((-shared, low.count("/"), p))
+    matches.sort()
+    return [p for _, _, p in matches[: max(0, limit)]]
+
+
+def suggest_test_commands(file_tree: Sequence[str], test_file: Optional[str] = None, max_commands: int = 3) -> List[str]:
+    """Detected test commands, led by one that runs only ``test_file`` when the runner allows it."""
+    general = detect_test_commands(file_tree, max_commands=max_commands)
+    targeted: Optional[str] = None
+    if test_file:
+        tf = test_file.replace("\\", "/").strip("/")
+        if tf.endswith(".py") and "python -m pytest" in general:
+            targeted = f"python -m pytest {tf}"
+        elif tf.endswith(".go") and "go test ./..." in general:
+            folder = tf.rsplit("/", 1)[0] if "/" in tf else "."
+            targeted = "go test ./..." if folder == "." else f"go test ./{folder}/..."
+    out = ([targeted] if targeted else []) + [c for c in general if c != targeted]
+    return out[: max(0, max_commands)]
+
+
+
+def suggest_test_location(file_tree: Sequence[str], source_path: str) -> Tuple[str, bool]:
+    """Return ``(location, exists)`` for a test of ``source_path``.
+
+    ``exists`` is True when an existing related test file was found. Otherwise the
+    location is a *new* file placed in the repository's main test folder, named
+    after the project's convention, or ``""`` when the tree has no test folder.
+    """
+    related = find_related_tests(file_tree, source_path, limit=1)
+    if related:
+        return related[0], True
+    if not file_tree or not source_path:
+        return "", False
+    dir_counts: Dict[str, int] = {}
+    for p in file_tree:
+        if not isinstance(p, str) or "/" not in p:
+            continue
+        low = p.replace("\\", "/").lower()
+        if is_test_path(low) and not is_ignored_path(low):
+            d = p.replace("\\", "/").rsplit("/", 1)[0]
+            dir_counts[d] = dir_counts.get(d, 0) + 1
+    if not dir_counts:
+        return "", False
+    # The busiest, then shallowest, test folder is usually the main one.
+    test_dir = min(dir_counts, key=lambda d: (-dir_counts[d], d.count("/"), d))
+    src = source_path.replace("\\", "/")
+    base = src.rsplit("/", 1)[-1]
+    stem, ext = os.path.splitext(base)
+    if stem.lower() in _GENERIC_STEMS and "/" in src:
+        parent = src.rsplit("/", 2)[-2]
+        if parent.lower() not in _SOURCE_ROOTS:  # widgets/__init__.py -> test_widgets.py
+            stem = parent
+    ext_low = ext.lower()
+    if ext_low == ".go":
+        return f"{src.rsplit('/', 1)[0] + '/' if '/' in src else ''}{stem}_test.go", False
+    if ext_low in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"):
+        return f"{test_dir}/{stem}.test{ext}", False
+    if ext_low in (".java", ".kt", ".scala", ".cs", ".swift"):
+        return f"{test_dir}/{stem[:1].upper() + stem[1:]}Test{ext}", False
+    if ext_low == ".rb":
+        return f"{test_dir}/{stem}_spec.rb" if test_dir.split("/")[0].lower() == "spec" else f"{test_dir}/{stem}_test.rb", False
+    return f"{test_dir}/test_{stem}{ext or '.py'}", False
 
 
 class RepositoryAnalyzer:

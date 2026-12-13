@@ -84,7 +84,10 @@ def main() -> int:
                 failures.append(msg)
 
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            # PLAYWRIGHT_CHROMIUM_EXECUTABLE lets you use an already-installed Chrome/Chromium
+            # instead of the build `playwright install` downloads.
+            exe = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None
+            browser = p.chromium.launch(executable_path=exe)
             page = browser.new_page(viewport={"width": 1366, "height": 900})
             dialogs: list[str] = []
             page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))

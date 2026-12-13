@@ -224,9 +224,10 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     ``www.github.com``, a missing scheme, trailing slashes, query strings,
     ``#fragments``, a ``.git`` suffix and the shorthand ``owner/repo#123``.
 
-    Returns ``{"owner", "repo", "issue_number", "is_issue"}``. Raises
-    ``InvalidGitHubURLError`` (a ``ValueError``) for anything else, including
-    pull request URLs.
+    Returns ``{"owner", "repo", "issue_number", "is_issue", "section"}`` where
+    ``section`` is the lowercased third path segment (``"issues"``, ``"blob"``,
+    ``"discussions"``...) or None. Raises ``InvalidGitHubURLError`` (a
+    ``ValueError``) for anything else, including pull request URLs.
     """
     if not url or not isinstance(url, str) or not url.strip():
         raise InvalidGitHubURLError("URL must be a non-empty string.")
@@ -244,6 +245,7 @@ def parse_github_url(url: str) -> Dict[str, Any]:
             "repo": repo,
             "issue_number": number,
             "is_issue": number is not None,
+            "section": "issues" if number is not None else None,
         }
 
     if not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", cleaned_url):
@@ -268,11 +270,17 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     owner, repo = _validate_owner_repo(path_parts[0], path_parts[1])
 
     issue_number: Optional[int] = None
+    section: Optional[str] = None
     if len(path_parts) >= 3:
         section = path_parts[2].lower()
         if section in ("pull", "pulls") and len(path_parts) >= 4:
             raise _pull_request_error(path_parts[3])
         if section == "issues" and len(path_parts) >= 4:
+            if path_parts[3].lower() == "new":
+                raise InvalidGitHubURLError(
+                    "That is the 'new issue' page. Open an existing issue and paste its URL "
+                    "(it ends in /issues/<number>)."
+                )
             issue_number = _parse_issue_number(path_parts[3])
 
     return {
@@ -280,6 +288,7 @@ def parse_github_url(url: str) -> Dict[str, Any]:
         "repo": repo,
         "issue_number": issue_number,
         "is_issue": issue_number is not None,
+        "section": section,
     }
 
 

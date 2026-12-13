@@ -117,7 +117,7 @@ def test_parse_valid_urls(url, expected):
     result = parse_github_url(url)
     assert (result["owner"], result["repo"], result["issue_number"]) == expected
     assert result["is_issue"] is (expected[2] is not None)
-    assert set(result) == {"owner", "repo", "issue_number", "is_issue"}
+    assert set(result) == {"owner", "repo", "issue_number", "is_issue", "section"}
 
 
 INVALID_URLS = [

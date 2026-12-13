@@ -21,7 +21,7 @@ Optional settings (defaults shown) are documented in [`.env.example`](.env.examp
 1. Push this repo to GitHub (public or private).
 2. Go to **https://share.streamlit.io** and sign in with GitHub.
 3. Click **Create app** (or **New app**) and choose *Deploy a public app from GitHub*.
-4. Fill in: **Repository** `MAYANKKONTEY/issue-lens-helpe`, **Branch** `main`, **Main file path** `app.py`.
+4. Fill in: **Repository** `MAYANKKONTEY/IssueLens`, **Branch** `main`, **Main file path** `app.py`.
    Optionally pick a nice subdomain under **App URL**.
 5. Open **Advanced settings**:
    - **Python version**: 3.12

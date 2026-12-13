@@ -422,6 +422,13 @@ def test_blob_url_quotes_path():
     assert url == "https://github.com/a/b/blob/main/dir/we%20ird%23.py#L3-L9"
 
 
+def test_blob_url_keeps_slashes_in_branch_names():
+    # Keep "/" so the link matches the form GitHub itself uses for such branches.
+    url = pipeline.github_blob_url("a/b", "release/2.x", "src/m.py", 4)
+    assert url == "https://github.com/a/b/blob/release/2.x/src/m.py#L4"
+    assert pipeline.is_safe_github_url(url)
+
+
 def test_key_fingerprint_hides_secret():
     fp = pipeline.key_fingerprint("AIza-super-secret")
     assert "secret" not in fp and len(fp) == 12
