@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ai_engine import (
+from issuelens.ai_engine import (
     GemmaEngine,
     IssueAnalysisResult,
     FileEvidenceItem,
@@ -18,25 +18,25 @@ from ai_engine import (
     TestCaseItem,
     ChecklistItem,
 )
-from analyzer import (
+from issuelens.analyzer import (
     extract_keywords,
     score_file_path,
     rank_relevant_files,
     extract_evidence_snippets,
     is_ignored_path,
 )
-from github_client import (
+from issuelens.github_client import (
     GitHubClient,
     InvalidGitHubURLError,
     parse_github_url,
 )
-from demo_data import (
+from issuelens.demo_data import (
     get_demo_repo_metadata,
     get_demo_issue_data,
     get_demo_snippets,
     get_demo_analysis,
 )
-from sample_data import SAMPLE_ISSUES
+from issuelens.sample_data import SAMPLE_ISSUES
 
 
 class TestGitHubClient(unittest.TestCase):

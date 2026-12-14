@@ -10,23 +10,23 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-import pipeline
-from ai_engine import (
+from issuelens import pipeline
+from issuelens.ai_engine import (
     GemmaAPIError,
     GemmaEngine,
     GemmaQuotaExceededError,
     InvalidAPIKeyError,
     IssueAnalysisResult,
 )
-from github_client import (
+from issuelens.github_client import (
     GitHubNetworkError,
     IssueData,
     RateLimitExceededError,
     RepoMetadata,
     ResourceNotFoundError,
 )
-from pipeline import AnalysisBundle, PipelineError
-from sample_data import SAMPLE_ISSUES
+from issuelens.pipeline import AnalysisBundle, PipelineError
+from issuelens.sample_data import SAMPLE_ISSUES
 
 FILES = {
     "src/widgets/parser.py": "\n".join(

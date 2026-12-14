@@ -1,0 +1,80 @@
+name: "IssueLens contributor guide"
+description: "Comment a beginner-friendly contributor guide, grounded in your repository's real code, on new good-first issues."
+author: "Mayank Kontey"
+branding:
+  icon: "search"
+  color: "blue"
+
+inputs:
+  github-token:
+    description: "Token used to read the repository and post the comment. Needs `issues: write`."
+    required: false
+    default: ${{ github.token }}
+  gemini-api-key:
+    description: "Gemini API key (store it as a secret). Leave empty for the offline guide, which needs no AI."
+    required: false
+    default: ""
+  labels:
+    description: "Comma-separated labels that trigger a guide. Empty = every issue."
+    required: false
+    default: "good first issue,help wanted"
+  model:
+    description: "Gemma model id. Default: gemma-4-26b-a4b-it."
+    required: false
+    default: ""
+  allow-private:
+    description: "Set to true to analyze a private repository (code snippets are sent to the AI model)."
+    required: false
+    default: "false"
+  issue-number:
+    description: "Issue to analyze on workflow_dispatch runs."
+    required: false
+    default: ""
+  app-url:
+    description: "IssueLens web app linked from the comment."
+    required: false
+    default: "https://mayankkontey.github.io/IssueLens/"
+  python-version:
+    description: "Python used to run IssueLens."
+    required: false
+    default: "3.12"
+
+outputs:
+  skipped:
+    description: "true when the event did not call for a guide."
+    value: ${{ steps.run.outputs.skipped }}
+  mode:
+    description: "live (Gemma 4) or offline."
+    value: ${{ steps.run.outputs.mode }}
+  comment-id:
+    description: "Id of the created or updated comment."
+    value: ${{ steps.run.outputs.comment_id }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install IssueLens
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+
+    # Inputs travel through env vars, never through ${{ }} inside the script,
+    # so issue text or label names cannot inject shell commands.
+    - name: Write the guide
+      id: run
+      shell: bash
+      env:
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        INPUT_LABELS: ${{ inputs.labels }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_ALLOW_PRIVATE: ${{ inputs.allow-private }}
+        INPUT_ISSUE_NUMBER: ${{ inputs.issue-number }}
+        INPUT_APP_URL: ${{ inputs.app-url }}
+      run: issuelens action

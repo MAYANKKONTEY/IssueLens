@@ -1,4 +1,50 @@
-# Tool configuration only (IssueLens is an app, not an installable package).
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issuelens"
+dynamic = ["version"]
+description = "Turn a GitHub issue into a contributor guide grounded in the repository's real code."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Mayank Kontey" }]
+keywords = ["github", "open-source", "issues", "contributors", "gemma", "llm", "developer-tools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Bug Tracking",
+]
+# The core (CLI, GitHub Action, library) stays light: the AI works over plain HTTPS
+# without the Google SDK, and Streamlit is only needed for the web app.
+dependencies = [
+    "pydantic>=2.7.0,<3.0.0",
+    "requests>=2.31.0,<3.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+ai = ["google-genai>=2.0.0,<4.0.0"]
+web = ["streamlit>=1.50.0,<2.0.0", "google-genai>=2.0.0,<4.0.0"]
+
+[project.scripts]
+issuelens = "issuelens.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/MAYANKKONTEY/IssueLens"
+"Live demo" = "https://mayankkontey.github.io/IssueLens/"
+Issues = "https://github.com/MAYANKKONTEY/IssueLens/issues"
+
+[tool.setuptools]
+packages = ["issuelens"]
+
+[tool.setuptools.dynamic]
+version = { attr = "issuelens.__version__" }
+
 
 [tool.ruff]
 target-version = "py310"

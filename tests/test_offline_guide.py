@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-import ai_engine
-from ai_engine import GemmaEngine, IssueAnalysisResult
-from analyzer import (
+from issuelens import ai_engine
+from issuelens.ai_engine import GemmaEngine, IssueAnalysisResult
+from issuelens.analyzer import (
     detect_test_commands,
     extract_evidence_snippets,
     find_related_tests,

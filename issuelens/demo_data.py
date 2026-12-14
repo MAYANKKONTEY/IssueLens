@@ -8,9 +8,9 @@ so no file is labelled 'verified'.
 
 from typing import List
 
-from sample_data import DEMO_SAMPLE_LABEL
-from github_client import IssueData, RepoMetadata, FileSnippet
-from ai_engine import (
+from .sample_data import DEMO_SAMPLE_LABEL
+from .github_client import IssueData, RepoMetadata, FileSnippet
+from .ai_engine import (
     IssueAnalysisResult,
     FileEvidenceItem,
     ImplementationStep,

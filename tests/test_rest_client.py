@@ -4,8 +4,8 @@ from unittest import mock
 
 import pytest
 
-import ai_engine
-from ai_engine import GeminiRestError, RestGenAIClient, classify_error
+from issuelens import ai_engine
+from issuelens.ai_engine import GeminiRestError, RestGenAIClient, classify_error
 
 
 class _Resp:

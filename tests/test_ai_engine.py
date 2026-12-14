@@ -10,8 +10,8 @@ from typing import List
 
 import pytest
 
-import ai_engine
-from ai_engine import (
+from issuelens import ai_engine
+from issuelens.ai_engine import (
     DEFAULT_GEMMA_MODEL,
     MAX_PROMPT_CHARS,
     OFFLINE_SYNTHESIS_LABEL,
@@ -23,7 +23,7 @@ from ai_engine import (
     MalformedAIResponseError,
     classify_error,
 )
-from sample_data import DEMO_SAMPLE_LABEL, SAMPLE_ISSUES
+from issuelens.sample_data import DEMO_SAMPLE_LABEL, SAMPLE_ISSUES
 
 try:
     from google.genai import errors as genai_errors
@@ -535,7 +535,7 @@ def test_key_present_live_failure_falls_back_to_labelled_sample():
 
 
 def test_all_samples_validate_and_claim_no_verification():
-    from demo_data import get_demo_analysis
+    from issuelens.demo_data import get_demo_analysis
     for key, sample in SAMPLE_ISSUES.items():
         result = IssueAnalysisResult.model_validate(sample["analysis"])
         assert result.relevant_files, key

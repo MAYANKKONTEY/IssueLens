@@ -14,9 +14,9 @@ os.environ.setdefault("STREAMLIT_BROWSER_GATHER_USAGE_STATS", "false")
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-import github_client  # noqa: E402
-import pipeline  # noqa: E402
-from pipeline import PipelineError  # noqa: E402
+from issuelens import github_client  # noqa: E402
+from issuelens import pipeline  # noqa: E402
+from issuelens.pipeline import PipelineError  # noqa: E402
 
 APP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app.py")
 

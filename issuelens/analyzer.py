@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 try:  # pragma: no cover - exercised implicitly
-    from github_client import FileSnippet
+    from .github_client import FileSnippet
 except ImportError:  # pragma: no cover - defensive fallback if client module is broken
     from dataclasses import dataclass
 

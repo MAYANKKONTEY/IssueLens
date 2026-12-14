@@ -36,9 +36,11 @@ import sys
 from dataclasses import dataclass
 from typing import Any, Optional
 
+from . import __version__
+
 logger = logging.getLogger("issuelens.config")
 
-APP_VERSION = "2.0.0"
+APP_VERSION = __version__  # single source of truth: issuelens/__init__.py
 REPO_URL = "https://github.com/MAYANKKONTEY/IssueLens"
 
 _TRUE = {"1", "true", "yes", "on", "y", "t"}
@@ -54,9 +56,10 @@ def _load_dotenv_once() -> None:
         return
     _dotenv_loaded = True
     try:
-        from dotenv import load_dotenv  # type: ignore
+        from dotenv import find_dotenv, load_dotenv  # type: ignore
 
-        load_dotenv(override=False)
+        # Search from the working directory, so `.env` works for the app and the CLI alike.
+        load_dotenv(find_dotenv(usecwd=True), override=False)
     except Exception:  # pragma: no cover - optional dependency
         pass
 

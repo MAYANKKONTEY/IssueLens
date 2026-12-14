@@ -28,8 +28,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
-import analyzer
-from ai_engine import (
+from . import analyzer
+from .ai_engine import (
     GemmaAPIError,
     GemmaEngine,
     GemmaQuotaExceededError,
@@ -37,7 +37,7 @@ from ai_engine import (
     IssueAnalysisResult,
     MalformedAIResponseError,
 )
-from github_client import (
+from .github_client import (
     GitHubAPIError,
     GitHubClient,
     GitHubNetworkError,
@@ -46,14 +46,14 @@ from github_client import (
     ResourceNotFoundError,
     parse_github_url,
 )
-from sample_data import SAMPLE_ISSUES
+from .sample_data import SAMPLE_ISSUES
 
 try:  # labels added by newer engine/sample versions; keep working with older ones
-    from sample_data import DEMO_SAMPLE_LABEL
+    from .sample_data import DEMO_SAMPLE_LABEL
 except ImportError:  # pragma: no cover
     DEMO_SAMPLE_LABEL = "Pre-computed demo sample (not a live Gemma analysis)"
 try:
-    from ai_engine import OFFLINE_SYNTHESIS_LABEL
+    from .ai_engine import OFFLINE_SYNTHESIS_LABEL
 except ImportError:  # pragma: no cover
     OFFLINE_SYNTHESIS_LABEL = ""
 
@@ -702,6 +702,7 @@ def run_analysis(
     model: Optional[str] = None,
     ai_fallback_offline: bool = True,
     server_ai_key: bool = False,
+    allow_private: bool = False,
 ) -> AnalysisBundle:
     """Run the full analysis for one issue.
 
@@ -711,6 +712,8 @@ def run_analysis(
     ``server_ai_key`` -> the key is the operator's, not the visitor's: a rejected key also
     falls back to the offline guide (the visitor cannot fix it). A visitor's own rejected
     key always raises, so they can correct it.
+    ``allow_private`` -> analyze private repositories too. Only for single-user callers
+    (CLI, GitHub Action): the web app shares results through a cache, so it keeps this off.
     """
     t0 = time.monotonic()
     _emit(progress, "Reading the issue link…")
@@ -725,6 +728,7 @@ def run_analysis(
         model=model,
         ai_fallback_offline=ai_fallback_offline,
         server_ai_key=server_ai_key,
+        allow_private=allow_private,
     )
     try:
         try:
@@ -767,6 +771,7 @@ def _run_live(
     model: Optional[str],
     ai_fallback_offline: bool,
     server_ai_key: bool = False,
+    allow_private: bool = False,
     follow_moves: bool = True,
 ) -> AnalysisBundle:
     warnings: List[str] = []
@@ -774,7 +779,7 @@ def _run_live(
     try:
         _emit(progress, f"Loading repository {owner}/{repo_name}…")
         repo_meta = _github_call(client.fetch_repo_metadata, owner, repo_name, what="repository")
-        if _is_private(repo_meta):
+        if _is_private(repo_meta) and not allow_private:
             # The (server or user) token may be able to read private repositories, but the
             # result would land in the shared cache and be served to anyone with the link.
             raise PipelineError(
