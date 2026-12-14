@@ -40,7 +40,7 @@ Every entry point calls `pipeline.run_analysis`. The extension holds no logic at
 
 1. **Parse the link.** Accepts URLs, `owner/repo#123`, Markdown links, API URLs and pasted text around them. Follows issues that were transferred to another repository.
 2. **Fetch** the repository metadata, the issue (title, body, labels, a few top comments), the README and the full file tree (capped at 4,000 paths, shallow paths first).
-3. **Rank files** (`analyzer.rank_relevant_files`). Keywords come from the issue: identifiers, file names, stack-trace frames, labels. Paths named in the issue are pinned first. No embeddings: ranking is a deterministic score over paths.
+3. **Rank files** (`analyzer.rank_relevant_files`). Keywords come from the issue: identifiers, file names, stack-trace frames, labels. Paths named in the issue are pinned first. No embeddings: ranking is a deterministic score over paths. Tests, docs, examples, tooling (dotfiles, tool configs, `scripts/`) and vendored or generated code are demoted unless the issue is about them; issue-template checklists are ignored; a title about dependencies ("Bump qs to 6.15.2") puts the package manifest first.
 4. **Collect evidence.** The top 5 files are downloaded (bounded size, concurrently on a server, sequentially in Pyodide) and line-numbered snippets around keyword hits are cut out, with deep links.
 5. **Explain.** With a Gemini key, Gemma 4 gets the issue, README excerpt, tree summary and evidence, and must answer in a fixed JSON schema. Without a key, or if the AI fails, an offline guide is built from the same evidence.
 6. **Enforce grounding in code**, whatever the model said:

@@ -115,6 +115,7 @@ def test_analyze_uses_env_keys_unless_offline(fake_run, monkeypatch):
 @pytest.mark.parametrize("kind, message, code", [
     ("invalid_url", "That doesn't look like a GitHub issue link.", cli.EXIT_USAGE),
     ("not_found", "o/r is a private repository. IssueLens only analyzes public repositories.", cli.EXIT_ERROR),
+    ("not_found", "The repository was not found on GitHub (it may be private or deleted).", cli.EXIT_ERROR),
     ("rate_limited", "GitHub's rate limit was reached.", cli.EXIT_ERROR),
 ])
 def test_analyze_errors_are_reported_without_traceback(monkeypatch, capsys, kind, message, code):
@@ -126,7 +127,8 @@ def test_analyze_errors_are_reported_without_traceback(monkeypatch, capsys, kind
     err = capsys.readouterr().err
     assert err.startswith(f"error: {message}") and "Traceback" not in err
     if "private" in message:
-        assert "--allow-private" in err
+        # The CLI does support private repositories (unlike the web app, whose hint says otherwise).
+        assert "--allow-private" in err and "not supported" not in err
 
 
 # ---------------------------------------------------------------------------
@@ -176,6 +178,25 @@ def test_upsert_updates_the_existing_guide():
     assert client.updated == [(7, "new")] and client.created == []
 
 
+@pytest.mark.parametrize("c, found", [
+    ({"body": f"{comment.MARKER}\nguide", "user": "github-actions[bot]"}, True),
+    ({"body": f"{comment.MARKER}\nguide", "user": "my-app", "user_type": "Bot"}, True),
+    ({"body": f"{comment.MARKER}\nguide", "user": "maintainer", "author_association": "OWNER"}, True),
+    ({"body": f"{comment.MARKER}\nguide", "user": "stranger", "author_association": "NONE"}, False),
+    ({"body": f"{comment.MARKER}\nguide", "user": "drive-by", "author_association": "CONTRIBUTOR"}, False),
+    ({"body": f"quoting {comment.MARKER}", "user": "github-actions[bot]"}, False),
+])
+def test_find_guide_comment_trusts_only_bots_and_maintainers(c, found):
+    assert (comment.find_guide_comment([{"id": 1, **c}]) is not None) is found
+
+
+def test_upsert_never_overwrites_a_strangers_marker_comment():
+    client = FakeClient()
+    FakeClient.comments = [{"id": 9, "body": f"{comment.MARKER}\nspam", "user": "x", "author_association": "NONE"}]
+    assert comment.upsert_guide_comment(client, "o", "r", 1, "new") == ("created", 101)
+    assert client.updated == []
+
+
 def test_upsert_creates_when_no_guide_exists():
     client = FakeClient()
     FakeClient.comments = [{"id": 5, "body": "unrelated", "user": "a"}]
@@ -195,7 +216,7 @@ def test_comment_requires_a_token(fake_run, capsys):
 def test_comment_posts_with_token(fake_run, fake_client, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "ghp_test")
     assert cli.main(["comment", "pallets/flask#5000", "-q"]) == 0
-    assert fake_client.instances[0].created[0].startswith(comment.MARKER)
+    assert fake_client.instances[-1].created[0].startswith(comment.MARKER)
 
 
 # ---------------------------------------------------------------------------
@@ -270,10 +291,30 @@ def test_action_posts_guide(tmp_path, fake_run, fake_client, capsys):
     assert cli.cmd_action(None, env) == 0
     assert fake_run[0]["issue"] == "pallets/flask#5000"
     assert fake_run[0]["gemini_api_key"] == "AIza-x" and fake_run[0]["github_token"] == "ghs_test"
-    assert fake_client.instances[0].created[0].startswith(comment.MARKER)
+    assert fake_client.instances[-1].created[0].startswith(comment.MARKER)
     out = (tmp_path / "out.txt").read_text()
     assert "skipped=false" in out and "comment_id=101" in out and "mode=offline" in out
     assert "IssueLens" in (tmp_path / "summary.md").read_text()
+
+
+def test_action_does_not_redo_an_existing_guide_on_label_events(tmp_path, fake_run, fake_client, capsys):
+    # Opening an issue with a matching label fires "opened" and "labeled": only one guide.
+    fake_client.comments = [{"id": 77, "body": f"{comment.MARKER}\nold", "user": "github-actions[bot]"}]
+    env = _action_env(tmp_path, "issues", {"action": "labeled", "label": {"name": "good first issue"},
+                                           "issue": _issue(number=5000)})
+    assert cli.cmd_action(None, env) == 0
+    assert fake_run == [] and all(not c.created and not c.updated for c in fake_client.instances)
+    out = (tmp_path / "out.txt").read_text()
+    assert "skipped=true" in out and "comment_id=77" in out and "/issuelens" in out
+
+
+def test_action_refreshes_an_existing_guide_on_command(tmp_path, fake_run, fake_client, capsys):
+    fake_client.comments = [{"id": 77, "body": f"{comment.MARKER}\nold", "user": "github-actions[bot]"}]
+    env = _action_env(tmp_path, "issue_comment", {
+        "action": "created", "issue": _issue(number=5000),
+        "comment": {"body": "/issuelens", "user": {"login": "newbie"}, "author_association": "NONE"}})
+    assert cli.cmd_action(None, env) == 0
+    assert len(fake_run) == 1 and fake_client.instances[-1].updated[0][0] == 77
 
 
 def test_action_skips_unrelated_events(tmp_path, fake_run, fake_client, capsys):

@@ -61,7 +61,6 @@ IGNORED_PATH_PATTERNS = [
     r"(?:^|/)node_modules/",
     r"(?:^|/)bower_components/",
     r"(?:^|/)\.git/",
-    r"(?:^|/)\.github/",
     r"(?:^|/)vendor/",
     r"(?:^|/)dist/",
     r"(?:^|/)build/",
@@ -98,7 +97,7 @@ _BINARY_EXT_RE = re.compile(IGNORED_PATH_PATTERNS[-1], re.IGNORECASE)
 
 # Fast-path equivalents of IGNORED_PATH_PATTERNS (kept in sync; verified by tests).
 _IGNORED_DIR_SEGMENTS = {
-    "node_modules", "bower_components", ".git", ".github", "vendor", "dist", "build", ".next",
+    "node_modules", "bower_components", ".git", "vendor", "dist", "build", ".next",
     ".nuxt", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".venv",
     "venv", "site-packages",
 }
@@ -190,8 +189,11 @@ EXTENSIONLESS_FILENAMES = {
 }
 
 _METADATA_BASENAMES = {
-    "readme.md", "readme.rst", "license", "license.md", "license.txt", "setup.py", "setup.cfg",
-    "pyproject.toml", "package.json", "changelog.md", "changes.rst", "changes.md", "contributing.md",
+    "readme", "readme.md", "readme.rst", "readme.txt", "license", "license.md", "license.txt",
+    "license.rst", "copying", "setup.py", "setup.cfg", "pyproject.toml", "package.json",
+    "changelog", "changelog.md", "changelog.rst", "changes.rst", "changes.md", "history.md",
+    "history.rst", "contributing.md", "contributing.rst", "code_of_conduct.md", "security.md",
+    "support.md", "governance.md", "authors", "authors.md", "authors.rst", "codeowners",
 }
 
 # Path categories that are deprioritized unless the issue is about them.
@@ -204,6 +206,15 @@ _MIGRATION_DIRS = {"migrations", "migration", "alembic"}
 _VENDOR_DIRS = {"vendored", "_vendor", "third_party", "thirdparty", "3rdparty", "external",
                 "extern", "deps"}
 _GENERATED_DIRS = {"generated", "__generated__", "autogen", "gen"}
+# Repository tooling: dot-directories and dotfiles (.github/, .devcontainer/, .editorconfig,
+# .gitignore, .pre-commit-config.yaml), tool configs (eslint.config.js, tsconfig.json) and root
+# scripts/. They match common words ("command", "config", "edit", "ignore", "read") and used to
+# outrank the source; they rank normally when a keyword names them (see _PathScorer.score).
+_TOOLING_ROOT_DIRS = {"scripts", "script", "tools", "tooling"}
+_TOOL_CONFIG_RE = re.compile(
+    r"^(?:[\w-]+\.config\.(?:[cm]?[jt]s|json|ya?ml|toml)|tsconfig(?:\.[\w-]+)*\.json|jsconfig\.json|"
+    r"(?:tox|noxfile|codecov|renovate|lerna|nx|turbo|dprint|biome|knip|cspell)\.(?:ini|py|ya?ml|jsonc?|toml))$"
+)
 _TEST_FILE_RE = re.compile(r"^(?:test_.*|.*_test|.*_tests|.*\.test|.*\.spec|conftest|tests?)\.[a-z0-9]+$")
 _GENERATED_FILE_RE = re.compile(r"(?:_pb2(?:_grpc)?\.pyi?|\.pb\.go|\.generated\.\w+|\.g\.dart|_generated\.\w+)$")
 
@@ -214,21 +225,45 @@ _CATEGORY_MULTIPLIER = {
     "migration": 0.4,
     "vendored": 0.25,
     "generated": 0.3,
+    "tooling": 0.35,
 }
 
-_TEST_INTENT_KEYWORDS = {
-    "pytest", "unittest", "jest", "mocha", "vitest", "conftest", "testing", "flaky", "fixture",
-    "fixtures", "coverage", "testcase", "spec", "specs", "e2e",
-}
+# Test intent: is the issue *about* the repo's tests? Naming a test framework (pytest, jest),
+# "testing" or a reproduction file (test_repro.py) is not enough: bug reports do that all the
+# time, and it used to switch off the test-file penalty for them. Real intent comes from the
+# phrases below, or from naming a test file that exists in the repository (rank_relevant_files).
+_TEST_INTENT_KEYWORDS = {"flaky", "flakiness"}
 _DOC_INTENT_KEYWORDS = {
     "doc", "docs", "documentation", "readme", "docstring", "docstrings", "typo", "typos",
     "sphinx", "mkdocs", "rst", "markdown", "changelog", "tutorial",
 }
 _TEST_INTENT_TEXT_RE = re.compile(
-    r"\b(?:unit[ -]?tests?|test[ -]?(?:case|suite|coverage)s?|pytest|flaky|failing tests?|"
-    r"add(?:ing)? (?:a |more )?tests?|missing tests?|tests? (?:fail|failure|is failing|are failing))\b",
+    r"\b(?:flaky|flakiness|(?:test|code)[ -]?coverage|"
+    r"(?:add|adding|write|writing|improve|improving|missing|increase|refactor|refactoring|rewrite|"
+    r"rewriting|migrate|migrating|port|porting|speed up|clean up|cleanup) "
+    r"(?:the |a |an |some |more |new |our |existing |unit |integration |e2e |regression |snapshot )*"
+    r"(?:tests?|test[ -]?suites?|test[ -]?cases?|specs?)|"
+    r"(?:test[ -]?suite|ci|tests?) (?:is|are) (?:flaky|failing on (?:main|master|ci)|broken on (?:main|master|ci)))\b",
     re.IGNORECASE,
 )
+# Dependency issues ("Bump qs to 6.15.2", "update proxy-addr dependency", "Support httpcore >= 1.0",
+# "Remove '<4' from python_requires") are fixed in the package manifest, whose name the issue never
+# says. Only the title is checked: bug reports often mention upgrading in passing.
+_DEPENDENCY_TITLE_RE = re.compile(
+    r"\b(?:dependenc(?:y|ies)|deps|cve-?\d*|ghsa-|vulnerab\w*|python_requires|requires-python|"
+    r"install_requires|requirements|peer ?dep\w*|"
+    r"(?:bump|upgrade|update|pin|unpin|downgrade)\s+[\w@./-]+\s+(?:to|from)\s+v?\d|"
+    r"(?:replace|remove|drop|bump|update|upgrade|migrate (?:from|to)|switch (?:from|to))\s+"
+    r"(?:github\.com|golang\.org|gopkg\.in)/[\w./-]+)|"
+    r"\b[a-z][\w.-]*\s*(?:>=|<=|~=|\^)\s*v?\d|\b[a-z][\w.-]*\s*(?:==|!=)\s*v?\d+\.\d|'[<>]=?\d",
+    re.IGNORECASE,
+)
+_MANIFEST_PRIORITY = {
+    "pyproject.toml": 0, "setup.cfg": 1, "setup.py": 2, "requirements.txt": 3, "package.json": 0,
+    "go.mod": 0, "cargo.toml": 0, "gemfile": 0, "composer.json": 0, "pom.xml": 0, "build.gradle": 0,
+    "build.gradle.kts": 0, "mix.exs": 0, "pubspec.yaml": 0, "package.swift": 0,
+}
+DEPENDENCY_KEYWORD = "dependencies"
 _DOC_INTENT_TEXT_RE = re.compile(
     r"\b(?:typos?|docstrings?|"
     r"(?:in|update|fix|improve|add|missing|wrong|outdated|incorrect|broken|clarify) (?:the )?"
@@ -332,6 +367,27 @@ def _strip_html_comments(text: str) -> str:
             break
         pos = end + 3
     return " ".join(parts)
+
+
+# Checked boxes from issue templates ("- [x] Read the Contributing Guidelines", "- [x] Follow our
+# Code of Conduct (https://github.com/o/r/blob/main/CODE_OF_CONDUCT.md)"). They name repo files
+# that have nothing to do with the bug, so they are dropped before keywords and path mentions are
+# extracted. Only checklist lines with typical template phrases are removed: real task lists stay.
+_TEMPLATE_CHECKLIST_RE = re.compile(
+    r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ xX]\][^\n]*?"
+    r"(?:code[ _-]of[ _-]conduct|contributing|contribution guide|guidelines|security policy|"
+    r"read (?:the|our) (?:docs|documentation|faq|readme)|searched|existing (?:issues?|discussions?)|"
+    r"duplicate|latest (?:version|release)|i (?:have|agree|confirm|understand|am willing)|i've|"
+    r"minimal reproduc|make sure)[^\n]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _strip_template_checklists(text: str) -> str:
+    """Drop issue-template checklist lines (see ``_TEMPLATE_CHECKLIST_RE``)."""
+    if "[" not in text:
+        return text
+    return _TEMPLATE_CHECKLIST_RE.sub("", text)
 
 
 def _split_fenced_blocks(text: str) -> Tuple[str, str]:
@@ -556,7 +612,8 @@ def extract_keywords_with_weights(
     (ties broken by first appearance), lowercased and de-duplicated.
     """
     title_text = _coerce_text(title)[:MAX_TITLE_CHARS]
-    body_text = _coerce_text(body)[:MAX_ISSUE_TEXT_CHARS].replace("\r\n", "\n").replace("\r", "\n")
+    body_text = _strip_template_checklists(
+        _coerce_text(body)[:MAX_ISSUE_TEXT_CHARS].replace("\r\n", "\n").replace("\r", "\n"))
     label_texts = _label_texts(labels)
     acc = _KeywordAccumulator()
 
@@ -641,6 +698,7 @@ def extract_path_candidates(text: Any, max_candidates: int = 50) -> List[str]:
     text = _coerce_text(text)[: MAX_ISSUE_TEXT_CHARS + MAX_TITLE_CHARS]
     if not text:
         return []
+    text = _strip_template_checklists(text.replace("\r\n", "\n").replace("\r", "\n"))
     out: List[str] = []
     seen: Set[str] = set()
 
@@ -681,6 +739,9 @@ def _path_category(path_lower: str) -> Optional[str]:
             return "vendored"
     if _GENERATED_FILE_RE.search(base) or any(seg in _GENERATED_DIRS for seg in dirs):
         return "generated"
+    if any(seg.startswith(".") for seg in segments) or _TOOL_CONFIG_RE.match(base) \
+            or (dirs and dirs[0] in _TOOLING_ROOT_DIRS):
+        return "tooling"
     if any(seg in _TEST_DIRS for seg in dirs) or _TEST_FILE_RE.match(base):
         return "test"
     if any(seg in _MIGRATION_DIRS for seg in dirs):
@@ -822,13 +883,12 @@ class _PreparedKeyword:
 def _detect_intent(keywords: Sequence[str], issue_text: Optional[str] = None) -> Tuple[bool, bool]:
     tests = docs = False
     for kw in keywords:
-        if kw in _TEST_INTENT_KEYWORDS or kw.startswith("test_") or kw.endswith("_test") \
-                or "tests/" in kw or "test/" in kw or kw.startswith("test"):
+        if kw in _TEST_INTENT_KEYWORDS:
             tests = True
         if kw in _DOC_INTENT_KEYWORDS or "docs/" in kw or kw.endswith((".md", ".rst")):
             docs = True
     if issue_text:
-        snippet = issue_text[: MAX_ISSUE_TEXT_CHARS]
+        snippet = _strip_template_checklists(issue_text[: MAX_ISSUE_TEXT_CHARS])
         if not tests and _TEST_INTENT_TEXT_RE.search(snippet):
             tests = True
         if not docs and _DOC_INTENT_TEXT_RE.search(snippet):
@@ -864,6 +924,7 @@ class _PathScorer:
         path_compact = _compact(path_lower)
         stem_info = None
         score = 0.0
+        strong = False
         matched: List[str] = []
 
         for pk in self.keywords:
@@ -900,10 +961,11 @@ class _PathScorer:
             if gained > 0:
                 score += gained * w
                 matched.append(pk.kw)
+                strong = strong or gained >= 6.0
 
         if score <= 0:
             return 0.0, []
-        return score * self._multiplier(path_lower), matched
+        return score * self._multiplier(path_lower, named=strong), matched
 
     @staticmethod
     def _stem_info(path_lower: str):
@@ -916,7 +978,7 @@ class _PathScorer:
         path_noext = os.path.splitext(path_lower)[0]
         return basename, _compact(stem), stem_tokens, dir_segments, dir_compact, path_noext
 
-    def _multiplier(self, path_lower: str) -> float:
+    def _multiplier(self, path_lower: str, named: bool = False) -> float:
         basename = path_lower.rsplit("/", 1)[-1]
         ext = os.path.splitext(basename)[1]
         if basename in _METADATA_BASENAMES:
@@ -935,6 +997,8 @@ class _PathScorer:
             cat_weight = _CATEGORY_MULTIPLIER["test"]
         elif category == "docs" and not self.docs_intent:
             cat_weight = _CATEGORY_MULTIPLIER["docs"]
+        elif category == "tooling" and not named:
+            cat_weight = _CATEGORY_MULTIPLIER["tooling"]
         elif category in ("example", "migration", "vendored", "generated"):
             cat_weight = _CATEGORY_MULTIPLIER[category]
         depth = path_lower.count("/")
@@ -966,6 +1030,25 @@ _MAX_FALLBACK_FILES = 3
 _TINY_REPO_SOURCE_FILES = 3
 _ENTRYPOINT_STEMS = {"main": 0, "app": 0, "__main__": 1, "cli": 1, "server": 1, "index": 1,
                      "manage": 2, "core": 2, "lib": 2, "mod": 2, "__init__": 3, "setup": 4}
+
+
+def _promote_manifests(
+    scored: List[Dict[str, Any]], tree: Sequence[str], issue_text: Optional[str], skip: Set[str],
+) -> List[Dict[str, Any]]:
+    """Put root package manifests first when the issue title is about dependencies."""
+    title = (issue_text or "").lstrip().split("\n", 1)[0][:MAX_TITLE_CHARS]
+    if not title or not _DEPENDENCY_TITLE_RE.search(title):
+        return scored
+    manifests = sorted(
+        (p for p in tree if "/" not in p and p.lower() in _MANIFEST_PRIORITY and p not in skip),
+        key=lambda p: (_MANIFEST_PRIORITY[p.lower()], p.lower()),
+    )[:2]
+    if not manifests:
+        return scored
+    top = round((scored[0]["score"] if scored else 0.0) + 1.0, 2)
+    promoted = [{"path": m, "score": top, "matched_keywords": [DEPENDENCY_KEYWORD], "explicit_mention": False}
+                for m in manifests]
+    return promoted + [e for e in scored if e["path"] not in manifests]
 
 
 def rank_relevant_files(
@@ -1007,7 +1090,10 @@ def rank_relevant_files(
         mentioned = []
     mention_rank = {p: i for i, p in enumerate(mentioned)}
 
-    scorer = _PathScorer(keywords, issue_text=issue_text)
+    # Naming a test file that exists in this repository is the clearest sign that the issue is
+    # about its tests; a test file name that does not resolve (test_repro.py) is not.
+    names_test_file = any(_path_category(p.lower().replace("\\", "/")) == "test" for p in mentioned)
+    scorer = _PathScorer(keywords, issue_text=issue_text, test_intent=True if names_test_file else None)
     scored: List[Dict[str, Any]] = []
     for path in tree:
         if path in mention_rank:
@@ -1021,6 +1107,7 @@ def rank_relevant_files(
                 "explicit_mention": False,
             })
     scored.sort(key=lambda x: (-x["score"], x["path"]))
+    scored = _promote_manifests(scored, tree, issue_text, set(mention_rank))
 
     mention_entries: List[Dict[str, Any]] = []
     for path in mentioned:

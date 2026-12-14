@@ -154,10 +154,25 @@ def render_comment(bundle: AnalysisBundle, app_url: str = DEFAULT_APP_URL, max_f
     return "\n".join(out)
 
 
+# Who may have posted the guide: the Actions bot (or another app), or a maintainer whose personal
+# token the workflow uses. Anyone else could paste the marker to make IssueLens overwrite their
+# comment, or to stop the guide from being posted.
+_TRUSTED_AUTHOR_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
+
+
+def _is_trusted_author(c: Dict[str, Any]) -> bool:
+    login = str(c.get("user") or "")
+    return (str(c.get("user_type") or "") == "Bot" or login.endswith("[bot]")
+            or str(c.get("author_association") or "").upper() in _TRUSTED_AUTHOR_ASSOCIATIONS)
+
+
 def find_guide_comment(comments: List[Dict[str, Any]], bot_login: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """The newest comment carrying the marker (optionally only from ``bot_login``)."""
+    """The newest IssueLens guide: a comment that starts with the marker, from ``bot_login`` when given,
+    otherwise from a bot or a repository owner, member or collaborator."""
     for c in reversed(comments):
-        if MARKER in (c.get("body") or "") and (not bot_login or c.get("user") == bot_login):
+        if not str(c.get("body") or "").lstrip().startswith(MARKER):
+            continue
+        if (c.get("user") == bot_login) if bot_login else _is_trusted_author(c):
             return c
     return None
 

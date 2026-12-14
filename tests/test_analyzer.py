@@ -300,7 +300,7 @@ class TestRanking:
         tree = ["src/parser.py", "tests/test_parser.py"]
         plain = dict((r["path"], r["score"]) for r in rank_relevant_files(tree, ["parser"], top_n=2))
         intent = dict((r["path"], r["score"]) for r in rank_relevant_files(
-            tree, ["parser", "pytest"], top_n=2))
+            tree, ["parser"], top_n=2, issue_text="Add unit tests for the parser"))
         assert intent["tests/test_parser.py"] > plain["tests/test_parser.py"]
 
     def test_docs_deprioritized_unless_docs_intent(self):
@@ -375,6 +375,124 @@ class TestRanking:
         elapsed = time.perf_counter() - start
         assert ranked
         assert elapsed < 0.5, f"ranking took {elapsed:.3f}s"
+
+
+# ---------------------------------------------------------------------------
+# Ranking regressions found by the benchmark (benchmark/RESULTS.md)
+# ---------------------------------------------------------------------------
+
+VITE_TEMPLATE = """Vite DevTools should be offered when scaffolding.
+
+### Validations
+
+- [x] Follow our [Code of Conduct](https://github.com/vitejs/vite/blob/main/CODE_OF_CONDUCT.md)
+- [x] Read the [Contributing Guidelines](https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md).
+- [x] Read the [docs](https://vite.dev/guide).
+- [x] Check that there isn't already an issue that request the same feature to avoid creating a duplicate.
+"""
+
+
+class TestTemplateBoilerplate:
+    def test_checklist_links_are_not_keywords_or_mentions(self):
+        kws = extract_keywords("feat(create-vite): DevTools option", VITE_TEMPLATE)
+        assert "contributing.md" not in kws and "code_of_conduct.md" not in kws
+        assert extract_path_candidates(VITE_TEMPLATE) == []
+        tree = ["CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "packages/create-vite/src/index.ts"]
+        ranked = rank_relevant_files(tree, kws, top_n=3, issue_text=VITE_TEMPLATE)
+        assert all(r["path"] not in ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md") for r in ranked)
+
+    def test_real_task_list_items_are_kept(self):
+        body = "Plan:\n- [ ] update `src/parser.py`\n- [x] rename helpers in lib/util.js\n"
+        assert extract_path_candidates(body) == ["src/parser.py", "lib/util.js"]
+
+    def test_checklist_template_does_not_set_docs_intent(self):
+        tree = ["docs/routing.md", "src/routing.py"]
+        ranked = rank_relevant_files(tree, ["routing"], top_n=2, issue_text=VITE_TEMPLATE)
+        assert ranked[0]["path"] == "src/routing.py"
+
+
+class TestTestIntent:
+    TREE = ["src/click/termui.py", "tests/test_termui.py"]
+
+    def _scores(self, text, kws=("termui",)):
+        return {r["path"]: r["score"] for r in rank_relevant_files(self.TREE, list(kws), top_n=2, issue_text=text)}
+
+    @pytest.mark.parametrize("text", [
+        "Running pytest shows the prompt twice",
+        "Reproduce with test_repro.py: click.confirm prints ANSI codes",
+        "The testing helpers in termui break",
+        "My test fails when output is piped",
+    ])
+    def test_bug_reports_keep_the_test_penalty(self, text):
+        s = self._scores(text)
+        assert s["src/click/termui.py"] > 2 * s["tests/test_termui.py"]
+
+    @pytest.mark.parametrize("text", [
+        "Add unit tests for termui",
+        "test_termui is flaky on Windows",
+        "Improve test coverage of termui",
+        "The failure is in tests/test_termui.py",
+    ])
+    def test_issues_about_tests_lift_it(self, text):
+        plain = self._scores("termui prints twice")
+        assert self._scores(text)["tests/test_termui.py"] > plain["tests/test_termui.py"]
+
+
+class TestToolingFiles:
+    def test_dotfiles_and_tool_configs_do_not_outrank_source(self):
+        tree = [".editorconfig", ".devcontainer/on-create-command.sh", ".gitignore",
+                ".pre-commit-config.yaml", "eslint.config.js", "scripts/check-deps.js",
+                "src/click/termui.py", "src/click/core.py", "src/click/parser.py"]
+        cases = [
+            (["edit", "termui"], "src/click/termui.py"),
+            (["command", "core"], "src/click/core.py"),
+            (["ignore", "parser"], "src/click/parser.py"),
+            (["config", "parser"], "src/click/parser.py"),
+            (["check", "parser"], "src/click/parser.py"),
+        ]
+        for kws, want in cases:
+            assert rank_relevant_files(tree, kws, top_n=1)[0]["path"] == want, kws
+
+    def test_named_tooling_file_still_ranks_first(self):
+        tree = [".github/workflows/ci.yml", ".editorconfig", "src/ci_helpers.py", "src/editor.py"]
+        assert rank_relevant_files(tree, ["ci"], top_n=1)[0]["path"] == ".github/workflows/ci.yml"
+        assert rank_relevant_files(tree, ["editorconfig"], top_n=1)[0]["path"] == ".editorconfig"
+
+
+class TestDependencyIssues:
+    TREE = ["package.json", "packages/app/package.json", "lib/express.js", "lib/response.js",
+            "pyproject.toml", "setup.cfg"]
+
+    @pytest.mark.parametrize("title", [
+        "Bump qs to 6.15.2 to address CVE GHSA-q8mj-m7cp-5q26",
+        "update proxy-addr dependency (CVE noise prevention)",
+        "Dependency: body-parser high severity issue",
+        "Support httpcore >= 1.0.0",
+        "Remove '<4' from python_requires",
+        "Replace github.com/vmihailenco/msgpack/v5",
+    ])
+    def test_manifest_promoted(self, title):
+        ranked = rank_relevant_files(self.TREE, ["express"], top_n=4, issue_text=f"{title}\n\nbody")
+        top = [r["path"] for r in ranked[:2]]
+        assert set(top) <= {"package.json", "pyproject.toml", "setup.cfg"}
+        assert ranked[0]["matched_keywords"] == ["dependencies"]
+        assert "packages/app/package.json" not in top
+
+    @pytest.mark.parametrize("title", [
+        "res.redirect throws when path is undefined",
+        "`len(items) == 0` check is wrong in lib/response.js",
+        "Crash after upgrading to the latest release",
+    ])
+    def test_ordinary_bugs_untouched(self, title):
+        ranked = rank_relevant_files(self.TREE, ["express", "response"], top_n=3,
+                                     issue_text=f"{title}\n\nThe dependency on X is fine.")
+        assert ranked[0]["path"].startswith("lib/")
+
+    def test_explicit_mentions_still_pinned_first(self):
+        ranked = rank_relevant_files(self.TREE, ["express"], top_n=3,
+                                     issue_text="Bump qs to 6.15.2\n\nsee lib/response.js")
+        assert ranked[0]["path"] == "lib/response.js" and ranked[0]["explicit_mention"]
+        assert ranked[1]["path"] == "package.json"
 
 
 # ---------------------------------------------------------------------------
