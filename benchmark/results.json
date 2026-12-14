@@ -299,7 +299,7 @@
      "git/url_test.go",
      "api/pull_request_test.go",
      ".github/PULL_REQUEST_TEMPLATE.md",
-     ".github/workflows/triage-pull-requests.yml"
+     "pkg/cmd/repo/delete/http_test.go"
     ]
    },
    "case": "cli/cli#14404",
@@ -2255,11 +2255,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     ".github/workflows/check-sizes.yml",
      "tests/format/markdown/markdown/real-world-case.md",
      "tests/format/markdown/wiki-link/exceeds-line-length-in-prose.md",
      "tests/format/markdown/wiki-link/exceeds-line-length-in-prose-broken.md",
-     ".github/PULL_REQUEST_TEMPLATE.md"
+     ".github/PULL_REQUEST_TEMPLATE.md",
+     "website/playground/version-link.vue"
     ]
    },
    "case": "prettier/prettier#20471",
