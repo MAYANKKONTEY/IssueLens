@@ -87,8 +87,10 @@ supports **WebSockets**, which Streamlit needs.
 The workflow `.github/workflows/pages.yml` publishes a build that runs **entirely in the visitor's browser**
 (Python via [stlite](https://github.com/whitphx/stlite)/Pyodide) to `https://<user>.github.io/<repo>/`.
 
-**One-time setup:** repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main`
-then redeploys automatically (watch it under the **Actions** tab, workflow *Deploy web app*).
+**No setup needed.** Every push to `main` builds the site and force-pushes it to the `gh-pages` branch, which
+GitHub Pages serves. Watch it under the **Actions** tab,
+workflow *Deploy web app*. On a fork, the first push of `gh-pages` switches Pages on; if it doesn't, pick that
+branch in Settings → Pages once.
 
 How it differs from the server version:
 - **No secrets, ever.** Don't try to add server keys: anything in the page would be public. Visitors who want AI

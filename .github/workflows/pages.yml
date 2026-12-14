@@ -1,8 +1,9 @@
 name: Deploy web app (GitHub Pages)
 
-# Publishes the in-browser (stlite) build of IssueLens to
-# https://<owner>.github.io/<repo>/ on every push to main.
-# One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Publishes the in-browser (stlite) build of IssueLens to https://<owner>.github.io/<repo>/
+# on every push to main. The build is force-pushed to the `gh-pages` branch, which GitHub Pages
+# serves (Settings -> Pages -> Source: "Deploy from a branch", gh-pages, / (root)).
+# No secrets are involved: the site runs entirely in the visitor's browser.
 
 on:
   push:
@@ -10,35 +11,42 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write   # push the gh-pages branch
+  pages: write      # ask GitHub to rebuild the site after the push
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Build static site
-        run: python scripts/build_web.py _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+        run: |
+          python scripts/build_web.py _site
+          touch _site/.nojekyll   # serve files as-is, no Jekyll processing
+      - name: Publish to the gh-pages branch
+        run: |
+          # Reuse the credentials actions/checkout stored for this repository (no token in URLs or logs).
+          AUTH=$(git config --get http.https://github.com/.extraheader)
+          cd _site
+          git init -q -b gh-pages
+          git config http.https://github.com/.extraheader "$AUTH"
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Deploy ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}"
+          # One commit, replaced on every deploy: the branch holds only the current build.
+          git push --force "https://github.com/${GITHUB_REPOSITORY}.git" gh-pages
+      - name: Request a Pages build
+        # A push made with GITHUB_TOKEN normally starts the Pages build on its own; this makes sure.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '.status' || echo "::warning::Could not request a Pages build; the push alone usually triggers one."
+      - name: Summary
+        run: echo "Deployed to https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
