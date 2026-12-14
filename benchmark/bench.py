@@ -403,7 +403,9 @@ def render_report(results: Dict[str, Any], cases_sha: str) -> str:
         f"on the tree at the pull request's base commit (capped at {TREE_MAX_ITEMS} files, as in the app).",
         "- Baseline: rank paths by how many issue words appear in them.",
         "- Caveats: one fix per issue (other valid places to change are counted as misses); issue text may have "
-        "been edited after the fix; the AI step is not part of this score (it only explains files ranked here).",
+        "been edited after the fix; the AI step is not part of this score (it only explains files ranked here). "
+        "Ranking fixes were found by studying misses on these same cases, so expect somewhat lower numbers on "
+        "issues the ranker has never seen.",
         "",
         f"Cases file SHA-256: `{cases_sha}`. Reproduce: `python -m benchmark run` "
         "(needs network; set `GITHUB_TOKEN` for a higher rate limit).",

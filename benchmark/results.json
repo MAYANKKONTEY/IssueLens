@@ -5,16 +5,16 @@
     "hit@1": 0.0,
     "hit@3": 0.1,
     "hit@5": 0.1,
-    "mrr@10": 0.081,
+    "mrr@10": 0.0643,
     "recall@5": 0.0333
    },
    "cases": 10,
    "issuelens": {
-    "hit@1": 0.8,
-    "hit@3": 0.8,
-    "hit@5": 0.8,
-    "mrr@10": 0.8,
-    "recall@5": 0.6833
+    "hit@1": 0.9,
+    "hit@3": 0.9,
+    "hit@5": 0.9,
+    "mrr@10": 0.9,
+    "recall@5": 0.7167
    }
   },
   "encode/httpx": {
@@ -27,11 +27,11 @@
    },
    "cases": 10,
    "issuelens": {
-    "hit@1": 0.1,
-    "hit@3": 0.3,
-    "hit@5": 0.5,
-    "mrr@10": 0.2383,
-    "recall@5": 0.4
+    "hit@1": 0.2,
+    "hit@3": 0.4,
+    "hit@5": 0.6,
+    "mrr@10": 0.3383,
+    "recall@5": 0.5
    }
   },
   "expressjs/express": {
@@ -44,11 +44,11 @@
    },
    "cases": 10,
    "issuelens": {
-    "hit@1": 0.4,
-    "hit@3": 0.4,
-    "hit@5": 0.4,
-    "mrr@10": 0.4,
-    "recall@5": 0.4
+    "hit@1": 0.6,
+    "hit@3": 0.6,
+    "hit@5": 0.6,
+    "mrr@10": 0.6,
+    "recall@5": 0.6
    }
   },
   "pallets/click": {
@@ -64,7 +64,7 @@
     "hit@1": 0.0,
     "hit@3": 0.1,
     "hit@5": 0.3,
-    "mrr@10": 0.1193,
+    "mrr@10": 0.1304,
     "recall@5": 0.25
    }
   },
@@ -124,7 +124,7 @@
     "hit@1": 0.1,
     "hit@3": 0.1,
     "hit@5": 0.1,
-    "mrr@10": 0.1354,
+    "mrr@10": 0.1343,
     "recall@5": 0.04
    },
    "cases": 10,
@@ -146,10 +146,10 @@
    },
    "cases": 10,
    "issuelens": {
-    "hit@1": 0.7,
+    "hit@1": 0.8,
     "hit@3": 0.8,
     "hit@5": 0.8,
-    "mrr@10": 0.75,
+    "mrr@10": 0.8,
     "recall@5": 0.8
    }
   },
@@ -182,27 +182,27 @@
     0.14,
     0.3
    ],
-   "mrr@10": 0.1665,
+   "mrr@10": 0.1647,
    "mrr@10_ci95": [
-    0.1082,
-    0.2337
+    0.1067,
+    0.2318
    ],
    "recall@5": 0.1857
   },
   "issuelens": {
-   "hit@1": 0.4,
-   "hit@3": 0.49,
-   "hit@5": 0.57,
+   "hit@1": 0.45,
+   "hit@3": 0.53,
+   "hit@5": 0.61,
    "hit@5_ci95": [
-    0.47,
-    0.67
+    0.51,
+    0.71
    ],
-   "mrr@10": 0.4614,
+   "mrr@10": 0.5075,
    "mrr@10_ci95": [
-    0.3743,
-    0.5548
+    0.4208,
+    0.6044
    ],
-   "recall@5": 0.4853
+   "recall@5": 0.5187
   }
  },
  "per_case": [
@@ -234,9 +234,9 @@
     "top5": [
      "pkg/cmd/extension/browse/browse.go",
      "pkg/cmd/browse/browse.go",
+     ".github/extensions/terminal-mockup/extension.mjs",
      "pkg/cmd/extension/extension.go",
-     "pkg/cmd/root/extension.go",
-     "pkg/extensions/extension.go"
+     "pkg/cmd/root/extension.go"
     ]
    },
    "pr": 14578,
@@ -295,11 +295,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     "pkg/cmd/pr/create/fixtures/repoWithNonLegacyPRTemplates/.github/PULL_REQUEST_TEMPLATE/bug_fix.md",
      "git/url_test.go",
      "api/pull_request_test.go",
-     "pkg/cmd/repo/delete/http_test.go",
-     "git/fixtures/simple.git/logs/HEAD",
-     "pkg/cmd/repo/delete/delete_test.go"
+     ".github/PULL_REQUEST_TEMPLATE.md",
+     ".github/workflows/triage-pull-requests.yml"
     ]
    },
    "case": "cli/cli#14404",
@@ -328,18 +328,18 @@
   },
   {
    "baseline_path_match": {
-    "first_rank": 7.0,
+    "first_rank": 0.0,
     "hit@1": 0.0,
     "hit@3": 0.0,
     "hit@5": 0.0,
-    "mrr@10": 0.14285714285714285,
+    "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     ".github/skills/cli-exercise/internal/cli-exercise-run/SKILL.md",
      "pkg/cmd/attestation/test/data/github_provenance_demo-0.0.12-py3-none-any-bundle-missing-cert.jsonl",
      "pkg/cmd/attestation/test/data/github_provenance_demo-0.0.12-py3-none-any-bundle-missing-verification-material.jsonl",
-     "api/http_client.go",
-     "api/http_client_test.go",
-     "api/pull_request_test.go"
+     ".github/skills/cli-exercise/tool/internal/evidence/session_media.go",
+     ".github/skills/cli-exercise/tool/internal/evidence/session_media_test.go"
     ]
    },
    "case": "cli/cli#14495",
@@ -367,18 +367,18 @@
   },
   {
    "baseline_path_match": {
-    "first_rank": 6.0,
+    "first_rank": 7.0,
     "hit@1": 0.0,
     "hit@3": 0.0,
     "hit@5": 0.0,
-    "mrr@10": 0.16666666666666666,
+    "mrr@10": 0.14285714285714285,
     "recall@5": 0.0,
     "top5": [
      "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     "pkg/cmd/issue/create/fixtures/repoWithNonLegacyIssueTemplates/.github/ISSUE_TEMPLATE/bug_report.md",
      "pkg/cmd/repo/sync/git.go",
      "pkg/cmd/repo/view/http.go",
-     "pkg/cmd/repo/view/view.go",
-     "pkg/cmd/repo/view/view_test.go"
+     "pkg/cmd/repo/view/view.go"
     ]
    },
    "case": "cli/cli#14521",
@@ -414,10 +414,10 @@
     "recall@5": 0.0,
     "top5": [
      "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     "pkg/cmd/pr/create/fixtures/repoWithNonLegacyPRTemplates/.github/PULL_REQUEST_TEMPLATE/bug_fix.md",
      "pkg/cmd/repo/list/fixtures/repoSearch.json",
      "pkg/cmd/ruleset/view/fixtures/rulesetViewRepo.json",
-     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranchClosedOnDefaultBranch.json",
-     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranchMergedOnDefaultBranch.json"
+     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranchClosedOnDefaultBranch.json"
     ]
    },
    "case": "cli/cli#14718",
@@ -456,26 +456,26 @@
     "top5": [
      "pkg/cmd/attestation/api/mock_githubApiClient_test.go",
      "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     ".github/skills/cli-exercise/tool/internal/terminal/output_unix_test.go",
      "api/client.go",
-     "api/export_pr.go",
-     "docs/api-host.md"
+     ".github/mcp.json"
     ]
    },
    "case": "cli/cli#14800",
    "issue_names_file": true,
    "issuelens": {
-    "first_rank": 0.0,
-    "hit@1": 0.0,
-    "hit@3": 0.0,
-    "hit@5": 0.0,
-    "mrr@10": 0.0,
-    "recall@5": 0.0,
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
     "top5": [
+     "go.mod",
      "internal/codespaces/api/api.go",
      "pkg/cmd/api/api.go",
      "internal/codespaces/connection/tunnels_api_server_mock.go",
-     "pkg/cmd/codespace/mock_api.go",
-     "api/client.go"
+     "pkg/cmd/codespace/mock_api.go"
     ]
    },
    "pr": 14801,
@@ -573,11 +573,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     ".github/skills/cli-exercise/SKILL.md",
+     ".github/skills/bug-agent-readiness/SKILL.md",
      "acceptance/testdata/skills/skills-install-from-local.txtar",
      "acceptance/testdata/skills/skills-install-invalid-agent.txtar",
-     "acceptance/testdata/skills/skills-install-nonexistent-skill.txtar",
-     "skills/gh/SKILL.md",
-     "skills/gh-skill/SKILL.md"
+     "acceptance/testdata/skills/skills-install-nonexistent-skill.txtar"
     ]
    },
    "case": "cli/cli#15174",
@@ -590,11 +590,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "skills/gh-skill/SKILL.md",
-     "skills/gh/SKILL.md",
-     "pkg/cmd/skills/skills.go",
-     "AGENTS.md",
-     "pkg/cmd/project/project.go"
+     ".github/skills/agentic-workflows/SKILL.md",
+     ".github/skills/bug-agent-readiness/SKILL.md",
+     ".github/skills/cli-exercise/SKILL.md",
+     ".github/skills/code-review/SKILL.md",
+     ".github/skills/dependabot-triager/SKILL.md"
     ]
    },
    "pr": 15175,
@@ -612,11 +612,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     ".github/PULL_REQUEST_TEMPLATE.md",
      "httpx/_client.py",
      "httpx/_compat.py",
      "tests/client/test_proxies.py",
-     "tests/client/test_async_client.py",
-     "docs/async.md"
+     "tests/client/test_async_client.py"
     ]
    },
    "case": "encode/httpx#1434",
@@ -693,9 +693,9 @@
     "top5": [
      "httpx/_client.py",
      "httpx/__version__.py",
+     ".github/PULL_REQUEST_TEMPLATE.md",
      "httpx/_api.py",
-     "httpx/_auth.py",
-     "httpx/_main.py"
+     "httpx/_auth.py"
     ]
    },
    "case": "encode/httpx#2715",
@@ -732,10 +732,10 @@
     "recall@5": 0.0,
     "top5": [
      "httpx/_api.py",
+     ".github/PULL_REQUEST_TEMPLATE.md",
      "docs/api.md",
      "httpx/_auth.py",
-     "httpx/_main.py",
-     "httpx/_urls.py"
+     "httpx/_main.py"
     ]
    },
    "case": "encode/httpx#2721",
@@ -771,10 +771,10 @@
     "recall@5": 0.0,
     "top5": [
      "httpx/_models.py",
+     ".github/PULL_REQUEST_TEMPLATE.md",
      "httpx/_transports/asgi.py",
      "httpx/_transports/base.py",
-     "httpx/_transports/mock.py",
-     "httpx/_transports/wsgi.py"
+     "httpx/_transports/mock.py"
     ]
    },
    "case": "encode/httpx#2794",
@@ -897,18 +897,18 @@
    "case": "encode/httpx#2884",
    "issue_names_file": false,
    "issuelens": {
-    "first_rank": 0.0,
-    "hit@1": 0.0,
-    "hit@3": 0.0,
-    "hit@5": 0.0,
-    "mrr@10": 0.0,
-    "recall@5": 0.0,
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
     "top5": [
+     "pyproject.toml",
+     "requirements.txt",
      "httpx/__init__.py",
      "httpx/__version__.py",
-     "httpx/_api.py",
-     "httpx/_auth.py",
-     "httpx/_client.py"
+     "httpx/_api.py"
     ]
    },
    "pr": 2885,
@@ -945,9 +945,9 @@
     "top5": [
      "httpx/_urls.py",
      "httpx/_api.py",
-     "tests/models/test_url.py",
      "httpx/__init__.py",
-     "httpx/__version__.py"
+     "httpx/__version__.py",
+     "httpx/_auth.py"
     ]
    },
    "pr": 2986,
@@ -967,9 +967,9 @@
     "top5": [
      "httpx/_content.py",
      "tests/test_content.py",
+     ".github/PULL_REQUEST_TEMPLATE.md",
      "httpx/_transports/default.py",
-     "tests/models/test_requests.py",
-     "scripts/test"
+     "tests/models/test_requests.py"
     ]
    },
    "case": "encode/httpx#3411",
@@ -1324,18 +1324,18 @@
    "case": "expressjs/express#7473",
    "issue_names_file": false,
    "issuelens": {
-    "first_rank": 0.0,
-    "hit@1": 0.0,
-    "hit@3": 0.0,
-    "hit@5": 0.0,
-    "mrr@10": 0.0,
-    "recall@5": 0.0,
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
     "top5": [
+     "package.json",
      "lib/express.js",
      "test/express.json.js",
      "test/express.raw.js",
-     "test/express.static.js",
-     "test/express.text.js"
+     "test/express.static.js"
     ]
    },
    "pr": 7474,
@@ -1357,24 +1357,24 @@
      "test/express.raw.js",
      "test/express.json.js",
      "test/express.text.js",
-     "test/express.static.js"
+     ".github/dependabot.yml"
     ]
    },
    "case": "expressjs/express#7562",
    "issue_names_file": false,
    "issuelens": {
-    "first_rank": 0.0,
-    "hit@1": 0.0,
-    "hit@3": 0.0,
-    "hit@5": 0.0,
-    "mrr@10": 0.0,
-    "recall@5": 0.0,
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
     "top5": [
+     "package.json",
      "lib/express.js",
      "test/express.json.js",
      "test/express.raw.js",
-     "test/express.static.js",
-     "test/express.text.js"
+     "test/express.static.js"
     ]
    },
    "pr": 7563,
@@ -1409,11 +1409,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     ".editorconfig",
      "tests/typing/typing_edit.py",
      "src/click/__init__.py",
      "src/click/_compat.py",
-     "src/click/_termui_impl.py"
+     "src/click/_termui_impl.py",
+     "src/click/_textwrap.py"
     ]
    },
    "pr": 3780,
@@ -1441,18 +1441,18 @@
    "case": "pallets/click#2819",
    "issue_names_file": true,
    "issuelens": {
-    "first_rank": 0.0,
+    "first_rank": 10.0,
     "hit@1": 0.0,
     "hit@3": 0.0,
     "hit@5": 0.0,
-    "mrr@10": 0.0,
+    "mrr@10": 0.1,
     "recall@5": 0.0,
     "top5": [
-     ".devcontainer/on-create-command.sh",
      "tests/test_options.py",
      "tests/typing/typing_group_kw_options.py",
      "tests/typing/typing_options.py",
-     "src/click/__init__.py"
+     "src/click/__init__.py",
+     "src/click/_compat.py"
     ]
    },
    "pr": 3678,
@@ -1520,18 +1520,18 @@
    "case": "pallets/click#3059",
    "issue_names_file": true,
    "issuelens": {
-    "first_rank": 10.0,
+    "first_rank": 9.0,
     "hit@1": 0.0,
     "hit@3": 0.0,
     "hit@5": 0.0,
-    "mrr@10": 0.1,
+    "mrr@10": 0.1111111111111111,
     "recall@5": 0.0,
     "top5": [
-     ".devcontainer/on-create-command.sh",
      "tests/typing/typing_group_kw_options.py",
      "tests/test_commands.py",
      "src/click/__init__.py",
-     "src/click/_compat.py"
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py"
     ]
    },
    "pr": 3507,
@@ -1568,9 +1568,9 @@
     "top5": [
      "src/click/_termui_impl.py",
      "src/click/termui.py",
-     ".devcontainer/on-create-command.sh",
      "examples/termui/termui.py",
-     "src/click/__init__.py"
+     "src/click/__init__.py",
+     "src/click/_compat.py"
     ]
    },
    "pr": 3534,
@@ -1685,10 +1685,10 @@
     "recall@5": 0.0,
     "top5": [
      "src/click/testing.py",
-     "tests/typing/typing_confirmation_option.py",
      "examples/complex/complex/commands/cmd_init.py",
      "examples/complex/complex/commands/cmd_status.py",
-     ".devcontainer/on-create-command.sh"
+     "src/click/__init__.py",
+     "src/click/_compat.py"
     ]
    },
    "pr": 3653,
@@ -1708,9 +1708,9 @@
     "top5": [
      "docs/click-concepts.md",
      "docs/extending-click.md",
+     ".github/pull_request_template.md",
      "src/click/core.py",
-     "src/click/py.typed",
-     "src/click/types.py"
+     "src/click/py.typed"
     ]
    },
    "case": "pallets/click#3700",
@@ -1782,10 +1782,10 @@
     "recall@5": 0.0,
     "top5": [
      "tests/test_session_interface.py",
+     ".github/pull_request_template.md",
      "src/flask/app.py",
      "src/flask/cli.py",
-     "src/flask/ctx.py",
-     "src/flask/py.typed"
+     "src/flask/ctx.py"
     ]
    },
    "case": "pallets/flask#3193",
@@ -1840,8 +1840,8 @@
      "examples/tutorial/flaskr/static/style.css",
      "src/flask/typing.py",
      "src/flask/config.py",
-     "requirements/typing.in",
-     "requirements/typing.txt"
+     ".github/ISSUE_TEMPLATE/config.yml",
+     "requirements/typing.in"
     ]
    },
    "pr": 5659,
@@ -1877,7 +1877,7 @@
     "recall@5": 0.0,
     "top5": [
      "src/flask/config.py",
-     ".pre-commit-config.yaml",
+     ".github/ISSUE_TEMPLATE/config.yml",
      "tests/static/config.json",
      "tests/static/config.toml",
      "tests/test_config.py"
@@ -2035,8 +2035,8 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     ".gitignore",
      "docs/debugging.rst",
+     ".gitignore",
      "examples/javascript/.gitignore",
      "examples/tutorial/.gitignore"
     ]
@@ -2099,9 +2099,9 @@
     "top5": [
      "tests/type_check/typing_route.py",
      "tests/type_check/typing_error_handler.py",
+     ".github/ISSUE_TEMPLATE/feature-request.md",
      "tests/type_check/typing_app_decorators.py",
-     "tests/test_config.py",
-     "tests/test_request.py"
+     "tests/test_config.py"
     ]
    },
    "case": "pallets/flask#5916",
@@ -2117,8 +2117,8 @@
      "src/flask/config.py",
      "src/flask/views.py",
      "src/flask/json/provider.py",
-     "tests/test_apps/cliapp/inner1/inner2/flask.py",
-     "src/flask/__init__.py"
+     ".github/ISSUE_TEMPLATE/config.yml",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py"
     ]
    },
    "pr": 5917,
@@ -2216,11 +2216,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     ".github/ISSUE_TEMPLATE/formatting.md",
      "src/language-js/print/call-arguments.js",
      "src/language-js/print/template-literal.js",
      "src/language-js/utilities/template-literal-has-new-lines.js",
-     "src/language-html/embed/print-vue-script-generic-attribute-value.js",
-     "docs/why-prettier.md"
+     "src/language-html/embed/print-vue-script-generic-attribute-value.js"
     ]
    },
    "case": "prettier/prettier#20458",
@@ -2237,7 +2237,7 @@
      "src/language-js/print/typescript.js",
      "src/plugins/typescript.js",
      "src/language-html/utilities/is-vue-sfc-with-typescript-script.js",
-     "scripts/generate-unused-typescript-specifiers.js"
+     "src/language-js/types/typescript-estree.d.ts"
     ]
    },
    "pr": 20459,
@@ -2255,11 +2255,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     ".github/workflows/check-sizes.yml",
      "tests/format/markdown/markdown/real-world-case.md",
      "tests/format/markdown/wiki-link/exceeds-line-length-in-prose.md",
      "tests/format/markdown/wiki-link/exceeds-line-length-in-prose-broken.md",
-     "website/playground/version-link.vue",
-     "website/playground/PrettierFormat.js"
+     ".github/PULL_REQUEST_TEMPLATE.md"
     ]
    },
    "case": "prettier/prettier#20471",
@@ -2272,11 +2272,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "scripts/check-deps.js",
-     "scripts/release/steps/check-git-status.js",
-     "scripts/tools/eslint-plugin-prettier-internal-rules/better-parent-property-check-in-parentheses-check.js",
-     "scripts/tools/eslint-plugin-prettier-internal-rules/no-conflicting-comment-check-flags.js",
-     "scripts/tools/eslint-plugin-prettier-internal-rules/prefer-create-type-check-function.js"
+     "src/language-js/utilities/create-type-check-function.js",
+     "src/main/create-print-pre-check-function.js",
+     "tests/integration/__tests__/check.js",
+     "src/language-js/utilities/starts-with-no-lookahead-token.js",
+     "src/language-js/parse/utilities/wrap-expression.js"
     ]
    },
    "pr": 20475,
@@ -2350,11 +2350,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
+     "scripts/tools/eslint-plugin-prettier-internal-rules/test.js",
      "tests/integration/__tests__/debug-check.js",
      "tests/integration/__tests__/debug-print-ast.js",
-     "scripts/tools/eslint-plugin-prettier-internal-rules/test.js",
-     "tests/format/flow/array-comments/test.js",
-     "tests/format/flow/array-union/test.js"
+     "src/document/debug.js",
+     "src/language-html/parse/ast.js"
     ]
    },
    "pr": 20529,
@@ -2548,11 +2548,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "eslint.config.js",
-     "scripts/production-eslint-config.js",
-     "prettier.config.js",
      "src/plugins/yaml.js",
-     "src/language-js/utilities/is-prettier-ignore-comment.js"
+     "src/language-js/utilities/is-prettier-ignore-comment.js",
+     "src/language-js/print/array.js",
+     "src/config/editorconfig/editorconfig-to-prettier.js",
+     "bin/prettier.cjs"
     ]
    },
    "pr": 20596,
@@ -2628,6 +2628,7 @@
     "recall@5": 1.0,
     "top5": [
      "setup.py",
+     "pyproject.toml",
      "setup.cfg",
      "docs/_templates/sidebarintro.html",
      "docs/_templates/sidebarlogo.html"
@@ -2667,6 +2668,7 @@
     "top5": [
      "setup.cfg",
      "setup.py",
+     "pyproject.toml",
      "requirements-dev.txt",
      "docs/requirements.txt"
     ]
@@ -2841,7 +2843,7 @@
      "src/requests/packages.py",
      "src/requests/__version__.py",
      "tests/__init__.py",
-     "tests/test_packages.py"
+     ".github/CODEOWNERS"
     ]
    },
    "case": "psf/requests#7219",
@@ -2933,8 +2935,8 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     ".readthedocs.yaml",
      "README.md",
+     ".readthedocs.yaml",
      "tests/certs/README.md",
      "tests/certs/expired/README.md",
      "tests/certs/mtls/README.md"
@@ -2995,10 +2997,10 @@
     "recall@5": 0.0,
     "top5": [
      "pydantic-core/src/validators/json_or_python.rs",
+     ".github/actions/core-build-pgo-wheel/action.yml",
      "pydantic-core/tests/validators/test_json_or_python.py",
      "pydantic-core/tests/serializers/test_json_or_python.py",
-     "pydantic-core/src/serializers/type_serializers/json_or_python.rs",
-     "pydantic-core/build.rs"
+     "pydantic-core/src/serializers/type_serializers/json_or_python.rs"
     ]
    },
    "case": "pydantic/pydantic#9545",
@@ -3217,7 +3219,7 @@
      "pydantic-core/src/validators/float.rs",
      "pydantic-core/src/validators/model_fields.rs",
      "tests/typechecking/base_model.py",
-     "pydantic/_internal/_fields.py"
+     "pydantic-core/src/serializers/type_serializers/model.rs"
     ]
    },
    "pr": 14307,
@@ -3267,18 +3269,18 @@
   },
   {
    "baseline_path_match": {
-    "first_rank": 9.0,
+    "first_rank": 10.0,
     "hit@1": 0.0,
     "hit@3": 0.0,
     "hit@5": 0.0,
-    "mrr@10": 0.1111111111111111,
+    "mrr@10": 0.1,
     "recall@5": 0.0,
     "top5": [
      "pydantic-core/.pre-commit-config.yaml",
      "pydantic-core/src/validators/json_or_python.rs",
+     ".github/actions/core-build-pgo-wheel/action.yml",
      "pydantic-core/python/pydantic_core/core_schema.py",
-     "pydantic-core/tests/validators/test_json_or_python.py",
-     "pydantic-core/tests/serializers/test_json_or_python.py"
+     "pydantic-core/tests/validators/test_json_or_python.py"
     ]
    },
    "case": "pydantic/pydantic#14322",
@@ -3370,10 +3372,10 @@
     "recall@5": 0.0,
     "top5": [
      "src/_pytest/pytester_assertions.py",
-     "testing/test_assertion.py",
      "src/_pytest/assertion/__init__.py",
      "src/_pytest/assertion/_compare_any.py",
-     "src/_pytest/assertion/_compare_mapping.py"
+     "src/_pytest/assertion/_compare_mapping.py",
+     "src/_pytest/assertion/_compare_sequence.py"
     ]
    },
    "pr": 15476,
@@ -3401,18 +3403,18 @@
    "case": "pytest-dev/pytest#12731",
    "issue_names_file": false,
    "issuelens": {
-    "first_rank": 2.0,
-    "hit@1": 0.0,
+    "first_rank": 1.0,
+    "hit@1": 1.0,
     "hit@3": 1.0,
     "hit@5": 1.0,
-    "mrr@10": 0.5,
+    "mrr@10": 1.0,
     "recall@5": 1.0,
     "top5": [
-     "testing/example_scripts/tmpdir/tmp_path_fixture.py",
      "src/_pytest/pytester.py",
      "src/_pytest/pytester_assertions.py",
-     "testing/test_pytester.py",
-     "src/_pytest/_py/path.py"
+     "src/_pytest/_py/path.py",
+     "src/_pytest/config/findpaths.py",
+     "testing/example_scripts/tmpdir/tmp_path_fixture.py"
     ]
    },
    "pr": 15497,
@@ -3488,9 +3490,9 @@
     "top5": [
      "src/_pytest/terminal.py",
      "src/_pytest/reports.py",
-     "testing/test_reports.py",
-     "testing/test_terminal.py",
-     "src/_pytest/nodeid.py"
+     "src/_pytest/nodeid.py",
+     "src/_pytest/_io/terminalwriter.py",
+     "src/_pytest/terminalprogress.py"
     ]
    },
    "pr": 15409,
@@ -3527,9 +3529,9 @@
     "top5": [
      "src/_pytest/_io/terminalwriter.py",
      "src/_pytest/terminal.py",
+     "src/_pytest/terminalprogress.py",
      "testing/io/test_terminalwriter.py",
-     "testing/test_terminal.py",
-     "src/_pytest/terminalprogress.py"
+     "testing/test_terminal.py"
     ]
    },
    "pr": 15411,
@@ -3566,9 +3568,9 @@
     "top5": [
      "src/_pytest/approx.py",
      "testing/python/approx.py",
-     "testing/example_scripts/collect/collect_init_tests/pytest.ini",
-     "testing/example_scripts/customdirectory/pytest.ini",
-     "testing/example_scripts/pytest.ini"
+     "src/_pytest/cacheprovider.py",
+     "src/_pytest/pytester.py",
+     "src/_pytest/pytester_assertions.py"
     ]
    },
    "pr": 15486,
@@ -3605,9 +3607,9 @@
     "top5": [
      "src/_pytest/monkeypatch.py",
      "src/_pytest/_py/path.py",
-     "testing/test_monkeypatch.py",
-     "testing/test_python_path.py",
-     "src/_pytest/config/findpaths.py"
+     "src/_pytest/config/findpaths.py",
+     "src/_pytest/legacypath.py",
+     "src/_pytest/pathlib.py"
     ]
    },
    "pr": 15433,
@@ -3721,10 +3723,10 @@
     "recall@5": 1.0,
     "top5": [
      "src/_pytest/junitxml.py",
-     "testing/test_junitxml.py",
      "src/_pytest/legacypath.py",
-     "testing/example_scripts/unittest/test_unittest_plain_async.py",
-     "src/_pytest/pytester.py"
+     "src/_pytest/pytester.py",
+     "src/_pytest/pytester_assertions.py",
+     "src/_pytest/__init__.py"
     ]
    },
    "pr": 15454,
@@ -3743,14 +3745,14 @@
     "recall@5": 0.0,
     "top5": [
      "docs/guide/backend-integration.md",
+     ".github/ISSUE_TEMPLATE/feature_request.yml",
      "docs/guide/static-deploy-github-pages.yaml",
      "packages/create-vite/template-vue/src/main.js",
-     "packages/create-vite/template-qwik/src/main.jsx",
-     "packages/create-vite/template-react/src/main.jsx"
+     "packages/create-vite/template-qwik/src/main.jsx"
     ]
    },
    "case": "vitejs/vite#22640",
-   "issue_names_file": true,
+   "issue_names_file": false,
    "issuelens": {
     "first_rank": 0.0,
     "hit@1": 0.0,
@@ -3759,11 +3761,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "CONTRIBUTING.md",
      "packages/vite/types/internal/devtoolsOptions.d.ts",
      "packages/vite/bin/vite.js",
      "packages/vite/src/module-runner/createImportMeta.ts",
-     "packages/create-vite/template-preact-ts/vite.config.ts"
+     "packages/vite/types/internal/cssPreprocessorOptions.d.ts",
+     "packages/vite/types/internal/esbuildOptions.d.ts"
     ]
    },
    "pr": 23833,
@@ -3840,9 +3842,9 @@
     "recall@5": 0.5,
     "top5": [
      "packages/create-vite/index.js",
-     "CONTRIBUTING.md",
      "packages/vite/src/node/__tests__/fixtures/config/native-compat/clean/helper.js",
      "packages/vite/src/node/__tests__/fixtures/config/native-compat/extensionless/helper.js",
+     "playground/resolve/imports-path/.dot-prefixed/index.js",
      "packages/vite/src/node/plugins/worker.ts"
     ]
    },
@@ -3879,11 +3881,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "CONTRIBUTING.md",
-     "packages/vite/bin/vite.js",
      "packages/create-vite/template-preact-ts/src/app.css",
      "packages/create-vite/template-preact-ts/src/app.tsx",
-     "packages/create-vite/template-preact/src/app.css"
+     "packages/create-vite/template-preact/src/app.css",
+     "packages/create-vite/template-preact/src/app.jsx",
+     "packages/create-vite/template-react-ts/src/App.css"
     ]
    },
    "pr": 23915,
@@ -3918,11 +3920,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "CONTRIBUTING.md",
-     "packages/vite/bin/vite.js",
      "packages/vite/src/node/build.ts",
+     "packages/vite/bin/vite.js",
      "packages/vite/src/node/plugins/modulePreloadPolyfill.ts",
-     "packages/vite/types/hmrPayload.d.ts"
+     "packages/vite/types/hmrPayload.d.ts",
+     "packages/vite/src/node/ssr/ssrModuleLoader.ts"
     ]
    },
    "pr": 23922,
@@ -3957,11 +3959,11 @@
     "mrr@10": 0.0,
     "recall@5": 0.0,
     "top5": [
-     "CONTRIBUTING.md",
      "packages/vite/src/node/config.ts",
      "packages/vite/src/node/__tests_dts__/config.ts",
-     "packages/create-vite/template-preact-ts/vite.config.ts",
-     "packages/create-vite/template-preact/vite.config.js"
+     "packages/vite/src/node/plugin.ts",
+     "packages/vite/src/node/__tests_dts__/plugin.ts",
+     "packages/vite/src/node/watch.ts"
     ]
    },
    "pr": 24020,
@@ -3997,10 +3999,10 @@
     "recall@5": 1.0,
     "top5": [
      "packages/vite/src/node/plugins/importAnalysisBuild.ts",
-     "CONTRIBUTING.md",
-     "packages/vite/src/node/__tests__/plugins/importAnalysisBuild.spec.ts",
      "packages/vite/src/node/build.ts",
-     "docs/guide/build.md"
+     "packages/vite/src/node/__tests__/plugins/importAnalysisBuild.spec.ts",
+     "packages/vite/src/node/packages.ts",
+     "playground/legacy/vite.config-chunk-importmap.js"
     ]
    },
    "pr": 23976,
@@ -4037,9 +4039,9 @@
     "top5": [
      "packages/vite/src/node/build.ts",
      "LICENSE",
-     "packages/vite/src/client/env.ts",
-     "packages/create-vite/template-preact/vite.config.js",
-     "packages/create-vite/template-qwik/vite.config.js"
+     "playground/env/vite.config.js",
+     "playground/build-old/vite.config.js",
+     "packages/vite/src/client/env.ts"
     ]
    },
    "pr": 24067,
@@ -4079,7 +4081,7 @@
      "packages/vite/bin/vite.js",
      "packages/vite/src/node/optimizer/scan.ts",
      "playground/ssr-resolve/vite.config.mjs",
-     "CONTRIBUTING.md",
+     "package.json",
      "packages/vite/src/client/tsconfig.json"
     ]
    },
@@ -4117,10 +4119,10 @@
     "recall@5": 1.0,
     "top5": [
      "packages/vite/src/node/server/pluginContainer.ts",
-     "CONTRIBUTING.md",
      "packages/vite/package.json",
      "packages/vite/src/node/optimizer/resolve.ts",
-     "packages/vite/src/node/plugins/resolve.ts"
+     "packages/vite/src/node/plugins/resolve.ts",
+     "packages/create-vite/template-svelte/src/main.js"
     ]
    },
    "pr": 24246,
