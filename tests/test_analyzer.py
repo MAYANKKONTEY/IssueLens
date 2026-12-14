@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from analyzer import (
+from issuelens.analyzer import (
     ENTRYPOINT_KEYWORD,
     MAX_KEYWORDS,
     RepositoryAnalyzer,
@@ -190,7 +190,7 @@ class TestIgnoredPaths:
         assert not is_ignored_path(path)
 
     def test_fast_path_matches_documented_patterns(self):
-        import analyzer
+        from issuelens import analyzer
         samples = [
             "node_modules/a.js", "x/node_modules/a.js", "a/.git/HEAD", ".github/workflows/ci.yml",
             "vendor/x.go", "src/vendor/x.go", "src/vendors/x.go", "dist/a.js", "redist/a.js",

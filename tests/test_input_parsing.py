@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-import pipeline
-from pipeline import PipelineError
+from issuelens import pipeline
+from issuelens.pipeline import PipelineError
 
 
 @pytest.mark.parametrize(

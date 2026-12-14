@@ -44,15 +44,15 @@ Open source sustainability depends on replenishing maintainers with new contribu
 
 ### Phase 2: Architecture & Deterministic Grounding (45 seconds)
 IssueLens solves this with a three-layer pipeline:
-1. **Deterministic Ingestion (`github_client.py`):**
+1. **Deterministic Ingestion (`issuelens/github_client.py`):**
    - Uses the GitHub REST API to fetch issue metadata, repository stats, README, and the complete recursive Git tree.
    - Enforces security bounds: 60KB per file max, rate limit headers inspection, and 4,000 files tree limit.
-2. **Deterministic Evidence Scoring (`analyzer.py`):**
+2. **Deterministic Evidence Scoring (`issuelens/analyzer.py`):**
    - Tokenizes issue titles, labels, and backtick code mentions.
    - Scores every repository path against extracted keywords.
    - Fetches candidate files and isolates bounded snippet windows with exact line numbers (`#L...-L...`).
    - Labels evidence as either `VERIFIED` (snippet contains matching tokens) or `INFERRED` (path-level relevance).
-3. **Reasoned Synthesis (`ai_engine.py`):**
+3. **Reasoned Synthesis (`issuelens/ai_engine.py`):**
    - Feeds the structured context to **Gemma 4** (`gemma-4-26b-a4b-it`) with strict instructions forbidding invented files.
    - Validates the output through **Pydantic v2** models, ensuring structured, type-safe data for the frontend.
 

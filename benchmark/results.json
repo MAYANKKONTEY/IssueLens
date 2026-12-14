@@ -1,0 +1,4134 @@
+{
+ "by_repo": {
+  "cli/cli": {
+   "baseline_path_match": {
+    "hit@1": 0.0,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.081,
+    "recall@5": 0.0333
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.8,
+    "hit@3": 0.8,
+    "hit@5": 0.8,
+    "mrr@10": 0.8,
+    "recall@5": 0.6833
+   }
+  },
+  "encode/httpx": {
+   "baseline_path_match": {
+    "hit@1": 0.1,
+    "hit@3": 0.2,
+    "hit@5": 0.2,
+    "mrr@10": 0.1333,
+    "recall@5": 0.2
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.1,
+    "hit@3": 0.3,
+    "hit@5": 0.5,
+    "mrr@10": 0.2383,
+    "recall@5": 0.4
+   }
+  },
+  "expressjs/express": {
+   "baseline_path_match": {
+    "hit@1": 0.1,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.1,
+    "recall@5": 0.1
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.4,
+    "hit@3": 0.4,
+    "hit@5": 0.4,
+    "mrr@10": 0.4,
+    "recall@5": 0.4
+   }
+  },
+  "pallets/click": {
+   "baseline_path_match": {
+    "hit@1": 0.0,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.0944,
+    "recall@5": 0.1
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.0,
+    "hit@3": 0.1,
+    "hit@5": 0.3,
+    "mrr@10": 0.1193,
+    "recall@5": 0.25
+   }
+  },
+  "pallets/flask": {
+   "baseline_path_match": {
+    "hit@1": 0.1,
+    "hit@3": 0.2,
+    "hit@5": 0.3,
+    "mrr@10": 0.1533,
+    "recall@5": 0.1833
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.2,
+    "hit@3": 0.5,
+    "hit@5": 0.5,
+    "mrr@10": 0.3333,
+    "recall@5": 0.3333
+   }
+  },
+  "prettier/prettier": {
+   "baseline_path_match": {
+    "hit@1": 0.0,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.0611,
+    "recall@5": 0.1
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.2,
+    "hit@3": 0.2,
+    "hit@5": 0.2,
+    "mrr@10": 0.2,
+    "recall@5": 0.2
+   }
+  },
+  "psf/requests": {
+   "baseline_path_match": {
+    "hit@1": 0.4,
+    "hit@3": 0.6,
+    "hit@5": 0.7,
+    "mrr@10": 0.5083,
+    "recall@5": 0.6
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.6,
+    "hit@3": 0.7,
+    "hit@5": 0.9,
+    "mrr@10": 0.6783,
+    "recall@5": 0.8
+   }
+  },
+  "pydantic/pydantic": {
+   "baseline_path_match": {
+    "hit@1": 0.1,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.1354,
+    "recall@5": 0.04
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.6,
+    "hit@3": 0.6,
+    "hit@5": 0.7,
+    "mrr@10": 0.625,
+    "recall@5": 0.62
+   }
+  },
+  "pytest-dev/pytest": {
+   "baseline_path_match": {
+    "hit@1": 0.2,
+    "hit@3": 0.3,
+    "hit@5": 0.4,
+    "mrr@10": 0.2978,
+    "recall@5": 0.4
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.7,
+    "hit@3": 0.8,
+    "hit@5": 0.8,
+    "mrr@10": 0.75,
+    "recall@5": 0.8
+   }
+  },
+  "vitejs/vite": {
+   "baseline_path_match": {
+    "hit@1": 0.1,
+    "hit@3": 0.1,
+    "hit@5": 0.1,
+    "mrr@10": 0.1,
+    "recall@5": 0.1
+   },
+   "cases": 10,
+   "issuelens": {
+    "hit@1": 0.4,
+    "hit@3": 0.5,
+    "hit@5": 0.6,
+    "mrr@10": 0.47,
+    "recall@5": 0.3667
+   }
+  }
+ },
+ "cases": 100,
+ "cases_sha256": "43d22327b9e4a9af2f904b139f9cb23518467f18f1d62ab96aa94e60cca36cbe",
+ "overall": {
+  "baseline_path_match": {
+   "hit@1": 0.11,
+   "hit@3": 0.19,
+   "hit@5": 0.22,
+   "hit@5_ci95": [
+    0.14,
+    0.3
+   ],
+   "mrr@10": 0.1665,
+   "mrr@10_ci95": [
+    0.1082,
+    0.2337
+   ],
+   "recall@5": 0.1857
+  },
+  "issuelens": {
+   "hit@1": 0.4,
+   "hit@3": 0.49,
+   "hit@5": 0.57,
+   "hit@5_ci95": [
+    0.47,
+    0.67
+   ],
+   "mrr@10": 0.4614,
+   "mrr@10_ci95": [
+    0.3743,
+    0.5548
+   ],
+   "recall@5": 0.4853
+  }
+ },
+ "per_case": [
+  {
+   "baseline_path_match": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "pkg/cmd/extension/browse/rg.go",
+     "pkg/cmd/extension/browse/browse.go",
+     "pkg/cmd/extension/ext_tmpls/script.sh",
+     "pkg/cmd/extension/browse/browse_test.go",
+     "pkg/cmd/extension/ext_tmpls/buildScript.sh"
+    ]
+   },
+   "case": "cli/cli#7068",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "pkg/cmd/extension/browse/browse.go",
+     "pkg/cmd/browse/browse.go",
+     "pkg/cmd/extension/extension.go",
+     "pkg/cmd/root/extension.go",
+     "pkg/extensions/extension.go"
+    ]
+   },
+   "pr": 14578,
+   "repo": "cli/cli",
+   "truth": [
+    "go.mod",
+    "pkg/cmd/extension/browse/browse.go",
+    "pkg/cmd/extension/command.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/agent-task/shared/testdata/log-3-synthetic-failures-want.txt",
+     "pkg/cmd/agent-task/shared/testdata/log-3-synthetic-failures-input.txt",
+     "pkg/cmd/agent-task/shared/testdata/log-3-synthetic-failures-want-stderr.txt",
+     "pkg/cmd/agent-task/shared/log.go",
+     "pkg/cmd/agent-task/shared/log_mock.go"
+    ]
+   },
+   "case": "cli/cli#14053",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pkg/cmd/auth/status/status.go",
+     "pkg/cmd/auth/token/token.go",
+     "pkg/cmd/issue/status/status.go",
+     "pkg/cmd/pr/status/status.go",
+     "pkg/cmd/status/status.go"
+    ]
+   },
+   "pr": 15009,
+   "repo": "cli/cli",
+   "truth": [
+    "pkg/cmd/auth/status/status.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "git/url_test.go",
+     "api/pull_request_test.go",
+     "pkg/cmd/repo/delete/http_test.go",
+     "git/fixtures/simple.git/logs/HEAD",
+     "pkg/cmd/repo/delete/delete_test.go"
+    ]
+   },
+   "case": "cli/cli#14404",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.5,
+    "top5": [
+     "pkg/cmd/pr/merge/merge.go",
+     "pkg/cmd/alias/delete/delete.go",
+     "pkg/cmd/cache/delete/delete.go",
+     "pkg/cmd/codespace/delete.go",
+     "pkg/cmd/gist/delete/delete.go"
+    ]
+   },
+   "pr": 14429,
+   "repo": "cli/cli",
+   "truth": [
+    "acceptance/testdata/pr/pr-merge-merge-strategy.txtar",
+    "pkg/cmd/pr/merge/merge.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 7.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/attestation/test/data/github_provenance_demo-0.0.12-py3-none-any-bundle-missing-cert.jsonl",
+     "pkg/cmd/attestation/test/data/github_provenance_demo-0.0.12-py3-none-any-bundle-missing-verification-material.jsonl",
+     "api/http_client.go",
+     "api/http_client_test.go",
+     "api/pull_request_test.go"
+    ]
+   },
+   "case": "cli/cli#14495",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "internal/attachments/client.go",
+     "api/client.go",
+     "git/client.go",
+     "pkg/cmd/agent-task/capi/client.go",
+     "pkg/cmd/attestation/api/client.go"
+    ]
+   },
+   "pr": 14516,
+   "repo": "cli/cli",
+   "truth": [
+    "internal/attachments/client.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 6.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.16666666666666666,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     "pkg/cmd/repo/sync/git.go",
+     "pkg/cmd/repo/view/http.go",
+     "pkg/cmd/repo/view/view.go",
+     "pkg/cmd/repo/view/view_test.go"
+    ]
+   },
+   "case": "cli/cli#14521",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pkg/cmd/repo/setdefault/setdefault.go",
+     "pkg/cmd/factory/default.go",
+     "pkg/cmd/agent-task/view/view.go",
+     "pkg/cmd/codespace/view.go",
+     "pkg/cmd/discussion/view/view.go"
+    ]
+   },
+   "pr": 14540,
+   "repo": "cli/cli",
+   "truth": [
+    "pkg/cmd/repo/setdefault/setdefault.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     "pkg/cmd/repo/list/fixtures/repoSearch.json",
+     "pkg/cmd/ruleset/view/fixtures/rulesetViewRepo.json",
+     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranchClosedOnDefaultBranch.json",
+     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranchMergedOnDefaultBranch.json"
+    ]
+   },
+   "case": "cli/cli#14718",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pkg/cmd/ruleset/view/view.go",
+     "pkg/cmd/search/issues/issues.go",
+     "pkg/cmd/search/prs/prs.go",
+     "pkg/cmd/agent-task/view/view.go",
+     "pkg/cmd/codespace/view.go"
+    ]
+   },
+   "pr": 14719,
+   "repo": "cli/cli",
+   "truth": [
+    "pkg/cmd/ruleset/view/view.go",
+    "pkg/cmd/search/issues/issues.go",
+    "pkg/cmd/search/prs/prs.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/attestation/api/mock_githubApiClient_test.go",
+     "pkg/cmd/attestation/verification/embed/tuf-repo.github.com/root.json",
+     "api/client.go",
+     "api/export_pr.go",
+     "docs/api-host.md"
+    ]
+   },
+   "case": "cli/cli#14800",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "internal/codespaces/api/api.go",
+     "pkg/cmd/api/api.go",
+     "internal/codespaces/connection/tunnels_api_server_mock.go",
+     "pkg/cmd/codespace/mock_api.go",
+     "api/client.go"
+    ]
+   },
+   "pr": 14801,
+   "repo": "cli/cli",
+   "truth": [
+    "go.mod",
+    "pkg/cmd/agent-task/capi/sessions.go",
+    "pkg/cmd/discussion/client/client.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/auth/shared/login_flow.go",
+     "pkg/cmd/auth/shared/git_credential.go",
+     "pkg/cmd/auth/shared/login_flow_test.go",
+     "pkg/cmd/auth/shared/git_credential_test.go",
+     "pkg/cmd/pr/status/fixtures/prStatusCurrentBranch.json"
+    ]
+   },
+   "case": "cli/cli#14814",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pkg/cmd/auth/status/status.go",
+     "pkg/cmd/auth/refresh/refresh.go",
+     "pkg/cmd/issue/status/status.go",
+     "pkg/cmd/pr/status/status.go",
+     "pkg/cmd/status/status.go"
+    ]
+   },
+   "pr": 14815,
+   "repo": "cli/cli",
+   "truth": [
+    "pkg/cmd/auth/status/status.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pkg/cmd/pr/view/fixtures/prViewPreviewWithAllChecksFailing.json",
+     "pkg/cmd/run/view/logs.go",
+     "pkg/cmd/run/view/logs_test.go",
+     "pkg/cmd/ruleset/view/fixtures/rulesetViewRepo.json",
+     "pkg/cmd/pr/view/fixtures/prViewPreviewWithNilProject.json"
+    ]
+   },
+   "case": "cli/cli#15019",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pkg/cmd/run/view/view.go",
+     "pkg/cmd/agent-task/view/view.go",
+     "pkg/cmd/codespace/view.go",
+     "pkg/cmd/discussion/view/view.go",
+     "pkg/cmd/gist/view/view.go"
+    ]
+   },
+   "pr": 15065,
+   "repo": "cli/cli",
+   "truth": [
+    "pkg/cmd/run/view/view.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "acceptance/testdata/skills/skills-install-from-local.txtar",
+     "acceptance/testdata/skills/skills-install-invalid-agent.txtar",
+     "acceptance/testdata/skills/skills-install-nonexistent-skill.txtar",
+     "skills/gh/SKILL.md",
+     "skills/gh-skill/SKILL.md"
+    ]
+   },
+   "case": "cli/cli#15174",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "skills/gh-skill/SKILL.md",
+     "skills/gh/SKILL.md",
+     "pkg/cmd/skills/skills.go",
+     "AGENTS.md",
+     "pkg/cmd/project/project.go"
+    ]
+   },
+   "pr": 15175,
+   "repo": "cli/cli",
+   "truth": [
+    "internal/skills/registry/registry.go"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_client.py",
+     "httpx/_compat.py",
+     "tests/client/test_proxies.py",
+     "tests/client/test_async_client.py",
+     "docs/async.md"
+    ]
+   },
+   "case": "encode/httpx#1434",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 10.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_client.py",
+     "tests/client/test_proxies.py",
+     "tests/client/test_async_client.py",
+     "tests/client/test_client.py",
+     "httpx/__init__.py"
+    ]
+   },
+   "pr": 2845,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_config.py",
+    "httpx/_transports/default.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/advanced/ssl.md",
+     "docs/advanced/text-encodings.md",
+     "docs/api.md",
+     "docs/async.md",
+     "httpx/_api.py"
+    ]
+   },
+   "case": "encode/httpx#2599",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_main.py",
+     "httpx/_client.py",
+     "docs/advanced/ssl.md",
+     "httpx/_api.py",
+     "docs/api.md"
+    ]
+   },
+   "pr": 3080,
+   "repo": "encode/httpx",
+   "truth": [
+    "mkdocs.yml"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_client.py",
+     "httpx/__version__.py",
+     "httpx/_api.py",
+     "httpx/_auth.py",
+     "httpx/_main.py"
+    ]
+   },
+   "case": "encode/httpx#2715",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 0.5,
+    "top5": [
+     "httpx/_client.py",
+     "httpx/_transports/__init__.py",
+     "httpx/_transports/asgi.py",
+     "httpx/_transports/base.py",
+     "httpx/_transports/default.py"
+    ]
+   },
+   "pr": 2716,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_transports/default.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_api.py",
+     "docs/api.md",
+     "httpx/_auth.py",
+     "httpx/_main.py",
+     "httpx/_urls.py"
+    ]
+   },
+   "case": "encode/httpx#2721",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 4.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.25,
+    "recall@5": 1.0,
+    "top5": [
+     "tests/client/test_queryparams.py",
+     "tests/models/test_queryparams.py",
+     "tests/models/test_url.py",
+     "httpx/_urlparse.py",
+     "tests/test_urlparse.py"
+    ]
+   },
+   "pr": 2723,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_urlparse.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_models.py",
+     "httpx/_transports/asgi.py",
+     "httpx/_transports/base.py",
+     "httpx/_transports/mock.py",
+     "httpx/_transports/wsgi.py"
+    ]
+   },
+   "case": "encode/httpx#2794",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_models.py",
+     "tests/models/test_responses.py",
+     "docs/css/custom.css",
+     "httpx/__init__.py",
+     "httpx/__version__.py"
+    ]
+   },
+   "pr": 2803,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_types.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 1.0,
+    "top5": [
+     "httpx/_urls.py",
+     "tests/test_asgi.py",
+     "httpx/_transports/asgi.py",
+     "tests/client/test_event_hooks.py",
+     "httpx/_api.py"
+    ]
+   },
+   "case": "encode/httpx#2810",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "httpx/_urls.py",
+     "httpx/_transports/asgi.py",
+     "httpx/_decoders.py",
+     "tests/test_asgi.py",
+     "tests/client/test_event_hooks.py"
+    ]
+   },
+   "pr": 2999,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_transports/asgi.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "httpx/_urlparse.py",
+     "httpx/_api.py",
+     "httpx/_auth.py",
+     "httpx/_main.py",
+     "httpx/_urls.py"
+    ]
+   },
+   "case": "encode/httpx#2883",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "httpx/_urlparse.py",
+     "tests/client/test_queryparams.py",
+     "tests/models/test_queryparams.py",
+     "tests/models/test_url.py"
+    ]
+   },
+   "pr": 2990,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_urlparse.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_api.py",
+     "httpx/_auth.py",
+     "httpx/_main.py",
+     "httpx/_urls.py",
+     "httpx/py.typed"
+    ]
+   },
+   "case": "encode/httpx#2884",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/__init__.py",
+     "httpx/__version__.py",
+     "httpx/_api.py",
+     "httpx/_auth.py",
+     "httpx/_client.py"
+    ]
+   },
+   "pr": 2885,
+   "repo": "encode/httpx",
+   "truth": [
+    "pyproject.toml"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_api.py",
+     "docs/api.md",
+     "httpx/_auth.py",
+     "httpx/_main.py",
+     "httpx/_urls.py"
+    ]
+   },
+   "case": "encode/httpx#2985",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_urls.py",
+     "httpx/_api.py",
+     "tests/models/test_url.py",
+     "httpx/__init__.py",
+     "httpx/__version__.py"
+    ]
+   },
+   "pr": 2986,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/_urlparse.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "httpx/_content.py",
+     "tests/test_content.py",
+     "httpx/_transports/default.py",
+     "tests/models/test_requests.py",
+     "scripts/test"
+    ]
+   },
+   "case": "encode/httpx#3411",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 0.5,
+    "top5": [
+     "httpx/_urls.py",
+     "httpx/_content.py",
+     "httpx/_decoders.py",
+     "tests/models/test_requests.py",
+     "tests/test_content.py"
+    ]
+   },
+   "pr": 3412,
+   "repo": "encode/httpx",
+   "truth": [
+    "httpx/__version__.py",
+    "httpx/_decoders.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.send.js",
+     "test/app.options.js",
+     "test/res.sendFile.js",
+     "test/res.sendStatus.js",
+     "test/app.js"
+    ]
+   },
+   "case": "expressjs/express#2294",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.sendFile.js",
+     "test/app.options.js",
+     "test/res.send.js",
+     "examples/static-files/public/js/app.js",
+     "test/res.sendStatus.js"
+    ]
+   },
+   "pr": 6073,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/response.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/router/index.js",
+     "lib/router/layer.js",
+     "lib/express.js",
+     "lib/request.js",
+     "test/res.json.js"
+    ]
+   },
+   "case": "expressjs/express#4277",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/router/layer.js",
+     "lib/router/index.js",
+     "index.js",
+     "examples/params/index.js",
+     "examples/multi-router/index.js"
+    ]
+   },
+   "pr": 5603,
+   "repo": "expressjs/express",
+   "truth": [
+    "package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.clearCookie.js",
+     "test/res.cookie.js",
+     "lib/express.js",
+     "test/res.get.js",
+     "test/res.set.js"
+    ]
+   },
+   "case": "expressjs/express#5640",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.clearCookie.js",
+     "test/res.cookie.js",
+     "test/acceptance/cookie-sessions.js",
+     "test/acceptance/cookies.js",
+     "test/req.signedCookies.js"
+    ]
+   },
+   "pr": 5672,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/response.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.redirect.js",
+     "lib/express.js",
+     "test/app.all.js",
+     "test/res.get.js",
+     "test/res.set.js"
+    ]
+   },
+   "case": "expressjs/express#6391",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/res.redirect.js",
+     "lib/express.js",
+     "test/res.append.js",
+     "test/res.attachment.js",
+     "test/res.clearCookie.js"
+    ]
+   },
+   "pr": 6405,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/response.js",
+    "package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/app.js",
+     "lib/express.js",
+     "test/req.ip.js",
+     "test/req.is.js",
+     "test/app.all.js"
+    ]
+   },
+   "case": "expressjs/express#6462",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "lib/application.js",
+     "test/app.use.js",
+     "examples/static-files/public/js/app.js",
+     "test/app.router.js",
+     "test/app.js"
+    ]
+   },
+   "pr": 6464,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/application.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/app.all.js",
+     "test/app.listen.js",
+     "test/app.request.js",
+     "test/app.js",
+     "lib/express.js"
+    ]
+   },
+   "case": "expressjs/express#6896",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "lib/application.js",
+     "test/app.listen.js",
+     "lib/express.js",
+     "examples/static-files/public/js/app.js",
+     "test/app.js"
+    ]
+   },
+   "pr": 6897,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/application.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "package.json",
+     "test/express.json.js",
+     "lib/express.js",
+     "test/res.json.js",
+     "test/express.raw.js"
+    ]
+   },
+   "case": "expressjs/express#7304",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "package.json"
+    ]
+   },
+   "pr": 7305,
+   "repo": "expressjs/express",
+   "truth": [
+    "package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "test/app.head.js",
+     "test/res.json.js",
+     "test/res.send.js",
+     "test/res.type.js",
+     "test/req.fresh.js"
+    ]
+   },
+   "case": "expressjs/express#7365",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "lib/request.js",
+     "test/res.send.js",
+     "test/req.fresh.js",
+     "test/res.sendFile.js",
+     "test/res.sendStatus.js"
+    ]
+   },
+   "pr": 7366,
+   "repo": "expressjs/express",
+   "truth": [
+    "lib/request.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/express.js",
+     "test/express.raw.js",
+     "test/express.json.js",
+     "test/express.text.js",
+     "test/express.static.js"
+    ]
+   },
+   "case": "expressjs/express#7473",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/express.js",
+     "test/express.json.js",
+     "test/express.raw.js",
+     "test/express.static.js",
+     "test/express.text.js"
+    ]
+   },
+   "pr": 7474,
+   "repo": "expressjs/express",
+   "truth": [
+    "package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/express.js",
+     "test/express.raw.js",
+     "test/express.json.js",
+     "test/express.text.js",
+     "test/express.static.js"
+    ]
+   },
+   "case": "expressjs/express#7562",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "lib/express.js",
+     "test/express.json.js",
+     "test/express.raw.js",
+     "test/express.static.js",
+     "test/express.text.js"
+    ]
+   },
+   "pr": 7563,
+   "repo": "expressjs/express",
+   "truth": [
+    "package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 9.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1111111111111111,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "src/click/core.py",
+     "src/click/py.typed",
+     "src/click/types.py"
+    ]
+   },
+   "case": "pallets/click#2582",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     ".editorconfig",
+     "tests/typing/typing_edit.py",
+     "src/click/__init__.py",
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py"
+    ]
+   },
+   "pr": 3780,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/termui.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/api.md",
+     "docs/options.md",
+     "docs/parameters.md",
+     "docs/click-concepts.md",
+     "docs/extending-click.md"
+    ]
+   },
+   "case": "pallets/click#2819",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     ".devcontainer/on-create-command.sh",
+     "tests/test_options.py",
+     "tests/typing/typing_group_kw_options.py",
+     "tests/typing/typing_options.py",
+     "src/click/__init__.py"
+    ]
+   },
+   "pr": 3678,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/core.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "docs/parameter-types.md",
+     "docs/unicode-support.md",
+     "docs/support-multiple-versions.md"
+    ]
+   },
+   "case": "pallets/click#2869",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 7.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "docs/parameter-types.md",
+     "docs/arguments.md",
+     "src/click/__init__.py"
+    ]
+   },
+   "pr": 3781,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/_termui_impl.py",
+    "src/click/termui.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/typing/typing_group_kw_options.py",
+     "docs/options.md",
+     "docs/commands.md",
+     "tests/test_options.py",
+     "docs/click-concepts.md"
+    ]
+   },
+   "case": "pallets/click#3059",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 10.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1,
+    "recall@5": 0.0,
+    "top5": [
+     ".devcontainer/on-create-command.sh",
+     "tests/typing/typing_group_kw_options.py",
+     "tests/test_commands.py",
+     "src/click/__init__.py",
+     "src/click/_compat.py"
+    ]
+   },
+   "pr": 3507,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/core.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "src/click/_termui_impl.py",
+     "src/click/termui.py",
+     "docs/command-line-reference.md",
+     "src/click/core.py",
+     "src/click/py.typed"
+    ]
+   },
+   "case": "pallets/click#3242",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "src/click/_termui_impl.py",
+     "src/click/termui.py",
+     ".devcontainer/on-create-command.sh",
+     "examples/termui/termui.py",
+     "src/click/__init__.py"
+    ]
+   },
+   "pr": 3534,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/termui.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 6.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.16666666666666666,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/options.md",
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "docs/option-decorators.md",
+     "docs/command-line-reference.md"
+    ]
+   },
+   "case": "pallets/click#3362",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 4.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.25,
+    "recall@5": 0.5,
+    "top5": [
+     "src/click/__init__.py",
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py",
+     "src/click/_textwrap.py",
+     "src/click/_utils.py"
+    ]
+   },
+   "pr": 3902,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/_textwrap.py",
+    "src/click/formatting.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/click/formatting.py",
+     "src/click/shell_completion.py",
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "docs/shell-completion.md"
+    ]
+   },
+   "case": "pallets/click#3571",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 1.0,
+    "top5": [
+     "src/click/shell_completion.py",
+     "examples/completion/completion.py",
+     "src/click/__init__.py",
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py"
+    ]
+   },
+   "pr": 3769,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/_termui_impl.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_testing.py",
+     "tests/test_commands.py",
+     "tests/test_command_decorators.py",
+     "tests/test_basic.py",
+     "tests/test_chain.py"
+    ]
+   },
+   "case": "pallets/click#3572",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/click/testing.py",
+     "tests/typing/typing_confirmation_option.py",
+     "examples/complex/complex/commands/cmd_init.py",
+     "examples/complex/complex/commands/cmd_status.py",
+     ".devcontainer/on-create-command.sh"
+    ]
+   },
+   "pr": 3653,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/termui.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/click-concepts.md",
+     "docs/extending-click.md",
+     "src/click/core.py",
+     "src/click/py.typed",
+     "src/click/types.py"
+    ]
+   },
+   "case": "pallets/click#3700",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/click/core.py",
+     "src/click/__init__.py"
+    ]
+   },
+   "pr": 3704,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/testing.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 6.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.16666666666666666,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_types/test_ParamType.py",
+     "tests/test_types/test_convert_type.py",
+     "tests/test_types/test_FuncParamType.py",
+     "docs/parameter-types.md",
+     "src/click/py.typed"
+    ]
+   },
+   "case": "pallets/click#3822",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_types/test_Path.py",
+     "src/click/__init__.py",
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py",
+     "src/click/_textwrap.py"
+    ]
+   },
+   "pr": 3858,
+   "repo": "pallets/click",
+   "truth": [
+    "src/click/types.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_session_interface.py",
+     "src/flask/app.py",
+     "src/flask/cli.py",
+     "src/flask/ctx.py",
+     "src/flask/py.typed"
+    ]
+   },
+   "case": "pallets/flask#3193",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/flask/sessions.py",
+     "src/flask/globals.py",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py",
+     "src/flask/__init__.py",
+     "src/flask/__main__.py"
+    ]
+   },
+   "pr": 6133,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/sansio/scaffold.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/templates/template_test.html",
+     "tests/type_check/typing_route.py",
+     "tests/templates/simple_template.html",
+     "tests/templates/template_filter.html",
+     "tests/templates/context_template.html"
+    ]
+   },
+   "case": "pallets/flask#5322",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "examples/tutorial/flaskr/static/style.css",
+     "src/flask/typing.py",
+     "src/flask/config.py",
+     "requirements/typing.in",
+     "requirements/typing.txt"
+    ]
+   },
+   "pr": 5659,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/typing.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     ".pre-commit-config.yaml",
+     "docs/config.rst",
+     "tests/test_config.py",
+     "tests/test_request.py",
+     "tests/test_instance_config.py"
+    ]
+   },
+   "case": "pallets/flask#5636",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/flask/config.py",
+     ".pre-commit-config.yaml",
+     "tests/static/config.json",
+     "tests/static/config.toml",
+     "tests/test_config.py"
+    ]
+   },
+   "pr": 5637,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/app.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 0.5,
+    "top5": [
+     "src/flask/app.py",
+     "tests/type_check/typing_route.py",
+     "tests/templates/template_filter.html",
+     "tests/type_check/typing_app_decorators.py",
+     "src/flask/sansio/app.py"
+    ]
+   },
+   "case": "pallets/flask#5729",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 0.5,
+    "top5": [
+     "src/flask/app.py",
+     "src/flask/sansio/app.py",
+     "tests/templates/template_filter.html",
+     "src/flask/debughelpers.py",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py"
+    ]
+   },
+   "pr": 5736,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/sansio/app.py",
+    "src/flask/sansio/blueprints.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 1.0,
+    "top5": [
+     "src/flask/py.typed",
+     "src/flask/typing.py",
+     "src/flask/helpers.py",
+     "tests/type_check/typing_route.py",
+     "tests/type_check/typing_error_handler.py"
+    ]
+   },
+   "case": "pallets/flask#5776",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/flask/helpers.py",
+     "src/flask/debughelpers.py",
+     "src/flask/wrappers.py",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py",
+     "src/flask/__init__.py"
+    ]
+   },
+   "pr": 5777,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/helpers.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "src/flask/app.py",
+     "src/flask/__init__.py",
+     "tests/type_check/typing_app_decorators.py",
+     "src/flask/sansio/app.py",
+     "src/flask/json/__init__.py"
+    ]
+   },
+   "case": "pallets/flask#5815",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "src/flask/app.py",
+     "src/flask/sansio/app.py",
+     "src/flask/__init__.py",
+     "src/flask/json/__init__.py",
+     "examples/tutorial/flaskr/__init__.py"
+    ]
+   },
+   "pr": 5818,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/app.py",
+    "src/flask/ctx.py",
+    "src/flask/templating.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_request.py",
+     "tests/test_cli.py",
+     "tests/test_json.py",
+     "tests/test_async.py",
+     "tests/test_basic.py"
+    ]
+   },
+   "case": "pallets/flask#5816",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     ".gitignore",
+     "docs/debugging.rst",
+     "examples/javascript/.gitignore",
+     "examples/tutorial/.gitignore"
+    ]
+   },
+   "pr": 5899,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/app.py",
+    "src/flask/sansio/app.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/web-security.rst",
+     "docs/patterns/index.rst",
+     "docs/patterns/celery.rst",
+     "docs/patterns/jquery.rst",
+     "docs/patterns/caching.rst"
+    ]
+   },
+   "case": "pallets/flask#5895",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_apps/cliapp/inner1/inner2/flask.py",
+     "src/flask/__init__.py",
+     "src/flask/__main__.py",
+     "src/flask/app.py",
+     "src/flask/blueprints.py"
+    ]
+   },
+   "pr": 5898,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/helpers.py",
+    "src/flask/sansio/app.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/type_check/typing_route.py",
+     "tests/type_check/typing_error_handler.py",
+     "tests/type_check/typing_app_decorators.py",
+     "tests/test_config.py",
+     "tests/test_request.py"
+    ]
+   },
+   "case": "pallets/flask#5916",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/flask/config.py",
+     "src/flask/views.py",
+     "src/flask/json/provider.py",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py",
+     "src/flask/__init__.py"
+    ]
+   },
+   "pr": 5917,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/sansio/app.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/test_config.py",
+     "tests/test_testing.py",
+     "tests/test_instance_config.py",
+     "tests/test_session_interface.py",
+     "tests/test_apps/cliapp/app.py"
+    ]
+   },
+   "case": "pallets/flask#6093",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 0.5,
+    "top5": [
+     "tests/test_testing.py",
+     "src/flask/config.py",
+     "src/flask/app.py",
+     "src/flask/sansio/app.py",
+     "tests/test_apps/cliapp/inner1/inner2/flask.py"
+    ]
+   },
+   "pr": 6096,
+   "repo": "pallets/flask",
+   "truth": [
+    "src/flask/app.py",
+    "src/flask/testing.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/format/less/less-test-suite/format.test.js",
+     "tests/config/format-test/run-prettier.js",
+     "tests/format/less/case/format.test.js",
+     "tests/format/less/less/format.test.js",
+     "tests/format/less/yaml/format.test.js"
+    ]
+   },
+   "case": "prettier/prettier#19495",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/format/less/less-test-suite/format.test.js",
+     "tests/format/less/_errors_/format.test.js",
+     "tests/format/less/at-rule-interpolation/format.test.js",
+     "tests/format/less/case/format.test.js",
+     "tests/format/less/comments/format.test.js"
+    ]
+   },
+   "pr": 20511,
+   "repo": "prettier/prettier",
+   "truth": [
+    "package.json",
+    "src/language-css/print/comma-separated-value-group.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-js/print/call-arguments.js",
+     "src/language-js/print/template-literal.js",
+     "src/language-js/utilities/template-literal-has-new-lines.js",
+     "src/language-html/embed/print-vue-script-generic-attribute-value.js",
+     "docs/why-prettier.md"
+    ]
+   },
+   "case": "prettier/prettier#20458",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-js/parse/typescript.js",
+     "src/language-js/print/typescript.js",
+     "src/plugins/typescript.js",
+     "src/language-html/utilities/is-vue-sfc-with-typescript-script.js",
+     "scripts/generate-unused-typescript-specifiers.js"
+    ]
+   },
+   "pr": 20459,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-js/utilities/should-flatten.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/format/markdown/markdown/real-world-case.md",
+     "tests/format/markdown/wiki-link/exceeds-line-length-in-prose.md",
+     "tests/format/markdown/wiki-link/exceeds-line-length-in-prose-broken.md",
+     "website/playground/version-link.vue",
+     "website/playground/PrettierFormat.js"
+    ]
+   },
+   "case": "prettier/prettier#20471",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "scripts/check-deps.js",
+     "scripts/release/steps/check-git-status.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/better-parent-property-check-in-parentheses-check.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/no-conflicting-comment-check-flags.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/prefer-create-type-check-function.js"
+    ]
+   },
+   "pr": 20475,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-yaml/utilities.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "website/playground/version-link.vue",
+     "website/versioned_docs/version-stable/why-prettier.md",
+     "tests/format/flow/maybe/prettier-ignore.js",
+     "tests/format/flow/match/binary-expression.js",
+     "tests/format/flow/ignore/type-cast-expression.js"
+    ]
+   },
+   "case": "prettier/prettier#20501",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-js/print/match.js",
+     "src/language-js/print/expression-statement.js",
+     "src/language-js/utilities/should-expression-statement-print-own-comments.js",
+     "src/language-js/parse/flow.js",
+     "src/language-js/print/flow.js"
+    ]
+   },
+   "pr": 20508,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-js/parentheses/needs-parentheses.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "scripts/tools/eslint-plugin-prettier-internal-rules/no-legacy-format-test.js",
+     "tests/config/format-test/run-prettier.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/flat-ast-path-call.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/prefer-ast-path-each.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/prefer-ast-path-getters.js"
+    ]
+   },
+   "case": "prettier/prettier#20528",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/integration/__tests__/debug-check.js",
+     "tests/integration/__tests__/debug-print-ast.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/test.js",
+     "tests/format/flow/array-comments/test.js",
+     "tests/format/flow/array-union/test.js"
+    ]
+   },
+   "pr": 20529,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/cli/format.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 9.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1111111111111111,
+    "recall@5": 0.0,
+    "top5": [
+     "tests/config/prettier-plugins/prettier-plugin-dummy-toml/package.json",
+     "tests/config/prettier-plugins/prettier-plugin-async-printer/package.json",
+     "tests/config/prettier-plugins/prettier-plugin-uppercase-rocks/package.json",
+     "tests/config/prettier-plugins/prettier-plugin-missing-comments/package.json",
+     "tests/config/prettier-plugins/prettier-plugin-dummy-toml/index.js"
+    ]
+   },
+   "case": "prettier/prettier#20536",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/config/prettier-config/loaders.js",
+     "package.json",
+     "src/config/resolve-config.js",
+     "prettier.config.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/package.json"
+    ]
+   },
+   "pr": 20537,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/config/prettier-config/loaders.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-css/utilities/is-scss-variable.js",
+     "src/language-css/print/comma-separated-value-group.js",
+     "src/language-css/utilities/is-scss-nested-property-node.js",
+     "tests/format/css/trailing-comma/var-func.css",
+     "tests/format/scss/trailing-comma/variable.scss"
+    ]
+   },
+   "case": "prettier/prettier#20548",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-css/utilities/is-scss-nested-property-node.js",
+     "src/language-js/embed/css.js",
+     "src/language-css/utilities/is-scss-variable.js",
+     "src/language-css/print/css-declaration.js",
+     "src/common/parser-create-error.js"
+    ]
+   },
+   "pr": 20549,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-css/loc.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "scripts/tools/eslint-plugin-prettier-internal-rules/jsx-identifier-case.js",
+     "tests/format/flow/abstract-class/prettier-ignore.js",
+     "docs/why-prettier.md",
+     "website/playground/index.jsx",
+     "website/playground/panels.jsx"
+    ]
+   },
+   "case": "prettier/prettier#20556",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/language-js/semicolon/should-ignored-node-print-semicolon.js",
+     "src/language-js/print/ignored.js",
+     "src/language-markdown/print/ignored.js",
+     "src/language-js/print/property.js",
+     "src/language-js/utilities/is-prettier-ignore-comment.js"
+    ]
+   },
+   "pr": 20557,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-js/location/overrides.js",
+    "src/language-js/parse/postprocess/index.js",
+    "src/language-js/print/class-body.js",
+    "src/language-js/utilities/node-types.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "src/language-json/languages.evaluate.js",
+     "src/language-markdown/languages.evaluate.js",
+     "src/main/create-print-pre-check-function.js",
+     "src/language-markdown/parse/micromark/micromark-extension-html-text.js",
+     "src/language-json/parsers.js"
+    ]
+   },
+   "case": "prettier/prettier#20565",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/language-markdown/languages.evaluate.js",
+     "packages/plugin-oxc/languages.evaluate.js",
+     "packages/plugin-yuku/languages.evaluate.js",
+     "src/language-css/languages.evaluate.js",
+     "src/language-graphql/languages.evaluate.js"
+    ]
+   },
+   "pr": 20566,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-markdown/languages.evaluate.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "scripts/tools/eslint-plugin-prettier-internal-rules/no-node-comments.js",
+     "tests/config/prettier-plugins/prettier-plugin-missing-comments/index.cjs",
+     "tests/config/prettier-plugins/prettier-plugin-missing-comments/package.json",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/await-cli-tests.js",
+     "scripts/tools/eslint-plugin-prettier-internal-rules/flat-ast-path-call.js"
+    ]
+   },
+   "case": "prettier/prettier#20595",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "eslint.config.js",
+     "scripts/production-eslint-config.js",
+     "prettier.config.js",
+     "src/plugins/yaml.js",
+     "src/language-js/utilities/is-prettier-ignore-comment.js"
+    ]
+   },
+   "pr": 20596,
+   "repo": "prettier/prettier",
+   "truth": [
+    "src/language-yaml/languages.evaluate.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 4.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.25,
+    "recall@5": 0.5,
+    "top5": [
+     "tests/utils.py",
+     "requests/api.py",
+     "requests/help.py",
+     "requests/utils.py",
+     "requests/models.py"
+    ]
+   },
+   "case": "psf/requests#6159",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 4.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.25,
+    "recall@5": 0.5,
+    "top5": [
+     "requests/api.py",
+     "requests/sessions.py",
+     "requests/models.py",
+     "requests/utils.py",
+     "tests/utils.py"
+    ]
+   },
+   "pr": 6356,
+   "repo": "psf/requests",
+   "truth": [
+    "requests/_internal_utils.py",
+    "requests/utils.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "requests/__version__.py",
+     "setup.py",
+     "setup.cfg",
+     "requirements-dev.txt",
+     "requests/api.py"
+    ]
+   },
+   "case": "psf/requests#6332",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "setup.py",
+     "setup.cfg",
+     "docs/_templates/sidebarintro.html",
+     "docs/_templates/sidebarlogo.html"
+    ]
+   },
+   "pr": 6333,
+   "repo": "psf/requests",
+   "truth": [
+    "setup.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "setup.cfg",
+     "setup.py",
+     "requirements-dev.txt",
+     "docs/requirements.txt",
+     "src/requests/__version__.py"
+    ]
+   },
+   "case": "psf/requests#6544",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "setup.cfg",
+     "setup.py",
+     "requirements-dev.txt",
+     "docs/requirements.txt"
+    ]
+   },
+   "pr": 6545,
+   "repo": "psf/requests",
+   "truth": [
+    "setup.cfg"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/api.py",
+     "src/requests/help.py",
+     "src/requests/adapters.py",
+     "src/requests/packages.py",
+     "src/requests/sessions.py"
+    ]
+   },
+   "case": "psf/requests#6643",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 3.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.3333333333333333,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/api.py",
+     "src/requests/sessions.py",
+     "src/requests/adapters.py",
+     "docs/api.rst"
+    ]
+   },
+   "pr": 6644,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/adapters.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/requests/__init__.py",
+     "src/requests/__version__.py",
+     "tests/__init__.py",
+     "tests/test_requests.py",
+     "src/requests/api.py"
+    ]
+   },
+   "case": "psf/requests#6715",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/__init__.py",
+     "tests/__init__.py",
+     "tests/testserver/__init__.py",
+     "docs/_static/custom.css",
+     "src/requests/adapters.py"
+    ]
+   },
+   "pr": 6716,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/adapters.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/user/advanced.rst",
+     "docs/api.rst",
+     "src/requests/api.py",
+     "docs/user/install.rst",
+     "docs/user/quickstart.rst"
+    ]
+   },
+   "case": "psf/requests#6813",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/sessions.py",
+     "src/requests/__init__.py",
+     "src/requests/__version__.py",
+     "src/requests/_internal_utils.py",
+     "src/requests/adapters.py"
+    ]
+   },
+   "pr": 6994,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/sessions.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/sessions.py",
+     "src/requests/api.py",
+     "src/requests/auth.py",
+     "src/requests/help.py",
+     "src/requests/certs.py"
+    ]
+   },
+   "case": "psf/requests#6859",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/sessions.py"
+    ]
+   },
+   "pr": 6865,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/sessions.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.5,
+    "top5": [
+     "src/requests/__init__.py",
+     "src/requests/packages.py",
+     "src/requests/__version__.py",
+     "tests/__init__.py",
+     "tests/test_packages.py"
+    ]
+   },
+   "case": "psf/requests#7219",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.5,
+    "top5": [
+     "src/requests/__init__.py",
+     "src/requests/packages.py",
+     "src/requests/__version__.py",
+     "src/requests/_internal_utils.py",
+     "src/requests/adapters.py"
+    ]
+   },
+   "pr": 7220,
+   "repo": "psf/requests",
+   "truth": [
+    "pyproject.toml",
+    "src/requests/__init__.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/__init__.py",
+     "src/requests/__version__.py",
+     "src/requests/api.py",
+     "src/requests/auth.py",
+     "src/requests/help.py"
+    ]
+   },
+   "case": "psf/requests#7375",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/requests/__init__.py",
+     "src/requests/__version__.py",
+     "src/requests/_internal_utils.py",
+     "src/requests/adapters.py",
+     "src/requests/api.py"
+    ]
+   },
+   "pr": 7376,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/__init__.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/requests/api.py",
+     "src/requests/help.py",
+     "src/requests/exceptions.py",
+     "src/requests/__version__.py",
+     "requirements-dev.txt"
+    ]
+   },
+   "case": "psf/requests#7432",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     ".readthedocs.yaml",
+     "README.md",
+     "tests/certs/README.md",
+     "tests/certs/expired/README.md",
+     "tests/certs/mtls/README.md"
+    ]
+   },
+   "pr": 7433,
+   "repo": "psf/requests",
+   "truth": [
+    "src/requests/models.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 7.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.14285714285714285,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/build.rs",
+     "pydantic-core/src/lib.rs",
+     "pydantic-core/src/build_tools.rs",
+     "pydantic-core/tests/test_build.py",
+     "pydantic-core/tests/test_typing.py"
+    ]
+   },
+   "case": "pydantic/pydantic#7897",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pydantic-core/src/input/datetime.rs",
+     "pydantic-core/src/validators/datetime.rs",
+     "pydantic-core/src/serializers/type_serializers/datetime_etc.rs",
+     "pydantic-core/src/validators/time.rs",
+     "pydantic-core/tests/test_tzinfo.py"
+    ]
+   },
+   "pr": 14256,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic-core/src/input/datetime.rs"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/src/validators/json_or_python.rs",
+     "pydantic-core/tests/validators/test_json_or_python.py",
+     "pydantic-core/tests/serializers/test_json_or_python.py",
+     "pydantic-core/src/serializers/type_serializers/json_or_python.rs",
+     "pydantic-core/build.rs"
+    ]
+   },
+   "case": "pydantic/pydantic#9545",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic/main.py",
+     "docs/plugins/main.py",
+     "pydantic-core/src/serializers/type_serializers/model.rs",
+     "pydantic-core/src/validators/model.rs",
+     "pydantic-core/src/serializers/type_serializers/json.rs"
+    ]
+   },
+   "pr": 14164,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic-core/python/pydantic_core/core_schema.py",
+    "pydantic-core/src/errors/types.rs",
+    "pydantic-core/src/serializers/extra.rs",
+    "pydantic-core/src/validators/definitions.rs"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/tests/test_build.py",
+     "pydantic-core/tests/test_typing.py",
+     "pydantic-core/tests/validators/test_decimal.py",
+     "pydantic-core/tests/serializers/test_decimal.py",
+     "pydantic-core/tests/validators/test_json_or_python.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14056",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/src/serializers/type_serializers/decimal.rs",
+     "pydantic-core/src/validators/decimal.rs",
+     "pydantic/_internal/_typing_extra.py",
+     "pydantic-core/src/serializers/type_serializers/bytes.rs",
+     "pydantic-core/src/validators/bytes.rs"
+    ]
+   },
+   "pr": 14176,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic/types.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.4,
+    "top5": [
+     "pydantic-core/src/errors/value_exception.rs",
+     "pydantic-core/src/errors/validation_exception.rs",
+     "pydantic-core/tests/validators/test_model_init.py",
+     "pydantic-core/tests/validators/arguments_v3/test_build_errors.py",
+     "pydantic-core/tests/test_custom_errors.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14237",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.2,
+    "top5": [
+     "pydantic-core/src/errors/validation_exception.rs",
+     "pydantic/errors.py",
+     "pydantic-core/src/serializers/errors.rs",
+     "pydantic-core/src/validators/validation_state.rs",
+     "pydantic-core/src/errors/line_error.rs"
+    ]
+   },
+   "pr": 14253,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic-core/src/argument_markers.rs",
+    "pydantic-core/src/build_tools.rs",
+    "pydantic-core/src/errors/types.rs",
+    "pydantic-core/src/errors/validation_exception.rs",
+    "pydantic-core/src/errors/value_exception.rs"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/tests/validators/arguments_v3/test_build_errors.py",
+     "pydantic-core/tests/test_build.py",
+     "pydantic-core/tests/test_errors.py",
+     "pydantic-core/tests/test_typing.py",
+     "pydantic-core/tests/test_custom_errors.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14289",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 4.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.25,
+    "recall@5": 1.0,
+    "top5": [
+     "tests/test_docs.py",
+     "docs/contributing.md",
+     "docs/examples/orms.md",
+     "Makefile",
+     "CONTRIBUTING.md"
+    ]
+   },
+   "pr": 14294,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "Makefile"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/tests/validators/test_model_fields.py",
+     "pydantic-core/tests/validators/test_lax_or_strict.py",
+     "pydantic-core/tests/validators/test_json_or_python.py",
+     "pydantic-core/tests/validators/test_int.py",
+     "pydantic-core/tests/validators/test_dict.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14291",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pydantic-core/src/validators/complex.rs",
+     "pydantic-core/src/validators/float.rs",
+     "tests/types/test_complex.py",
+     "pydantic-core/src/serializers/type_serializers/complex.rs",
+     "pydantic-core/src/serializers/type_serializers/float.rs"
+    ]
+   },
+   "pr": 14293,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic-core/src/validators/complex.rs"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/tests/validators/test_json_or_python.py",
+     "pydantic-core/tests/serializers/test_json_or_python.py",
+     "pydantic-core/tests/test_json.py",
+     "pydantic-core/tests/test_build.py",
+     "pydantic-core/tests/test_typing.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14297",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/src/serializers/type_serializers/float.rs",
+     "pydantic-core/src/validators/float.rs",
+     "pydantic-core/src/validators/model_fields.rs",
+     "tests/typechecking/base_model.py",
+     "pydantic/_internal/_fields.py"
+    ]
+   },
+   "pr": 14307,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic/types.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/tests/validators/arguments_v3/test_var_args.py",
+     "pydantic-core/tests/validators/arguments_v3/test_var_kwargs_unpacked_typed_dict.py",
+     "pydantic/_internal/_validate_call.py",
+     "pydantic/_internal/_generate_schema.py",
+     "pydantic/_internal/_schema_generation_shared.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14310",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pydantic/_internal/_generics.py",
+     "pydantic/_internal/_generate_schema.py",
+     "tests/mypy/modules/generics.py",
+     "pydantic/type_adapter.py",
+     "pydantic-core/src/serializers/type_serializers/model.rs"
+    ]
+   },
+   "pr": 14324,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic/_internal/_generics.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 9.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1111111111111111,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/.pre-commit-config.yaml",
+     "pydantic-core/src/validators/json_or_python.rs",
+     "pydantic-core/python/pydantic_core/core_schema.py",
+     "pydantic-core/tests/validators/test_json_or_python.py",
+     "pydantic-core/tests/serializers/test_json_or_python.py"
+    ]
+   },
+   "case": "pydantic/pydantic#14322",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pydantic/json_schema.py",
+     "pydantic-core/src/serializers/type_serializers/json.rs",
+     "pydantic-core/src/validators/json.rs",
+     "pydantic-core/src/serializers/extra.rs",
+     "pydantic-core/src/input/input_json.rs"
+    ]
+   },
+   "pr": 14325,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic/json_schema.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 10.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1,
+    "recall@5": 0.0,
+    "top5": [
+     "pydantic-core/src/serializers/type_serializers/json_or_python.rs",
+     "pydantic-core/src/serializers/type_serializers/any.rs",
+     "pydantic-core/src/serializers/type_serializers/json.rs",
+     "pydantic-core/src/serializers/type_serializers/list.rs",
+     "pydantic-core/src/serializers/type_serializers/model.rs"
+    ]
+   },
+   "case": "pydantic/pydantic#14397",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "pydantic-core/src/serializers/infer.rs",
+     "pydantic-core/src/serializers/type_serializers/decimal.rs",
+     "pydantic-core/src/validators/decimal.rs",
+     "pydantic-core/src/serializers/type_serializers/json.rs",
+     "pydantic-core/src/validators/json.rs"
+    ]
+   },
+   "pr": 14440,
+   "repo": "pydantic/pydantic",
+   "truth": [
+    "pydantic-core/src/serializers/infer.rs"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/example_scripts/customdirectory/tests/test_first.py",
+     "testing/example_scripts/customdirectory/tests/test_third.py",
+     "testing/example_scripts/customdirectory/tests/test_second.py",
+     "testing/example_scripts/fixtures/fill_fixtures/test_extend_fixture_module_class.py",
+     "doc/en/example/customdirectory/tests/test_first.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#9582",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "src/_pytest/pytester_assertions.py",
+     "testing/test_assertion.py",
+     "src/_pytest/assertion/__init__.py",
+     "src/_pytest/assertion/_compare_any.py",
+     "src/_pytest/assertion/_compare_mapping.py"
+    ]
+   },
+   "pr": 15476,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/assertion/rewrite.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/test_python_path.py",
+     "src/_pytest/assertion/_compare_any.py",
+     "testing/example_scripts/tmpdir/tmp_path_fixture.py",
+     "testing/example_scripts/unittest/test_setup_skip_class.py",
+     "testing/example_scripts/fixtures/test_fixture_named_request.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#12731",
+   "issue_names_file": false,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "testing/example_scripts/tmpdir/tmp_path_fixture.py",
+     "src/_pytest/pytester.py",
+     "src/_pytest/pytester_assertions.py",
+     "testing/test_pytester.py",
+     "src/_pytest/_py/path.py"
+    ]
+   },
+   "pr": 15497,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/pytester.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/config/__init__.py",
+     "testing/example_scripts/collect/collect_init_tests/pytest.ini",
+     "testing/example_scripts/config/collect_pytest_prefix/conftest.py",
+     "testing/example_scripts/config/collect_pytest_prefix/test_foo.py",
+     "testing/example_scripts/config/collect_pytest_prefix/__init__.pyi"
+    ]
+   },
+   "case": "pytest-dev/pytest#13296",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/config/__init__.py",
+     "testing/example_scripts/config/collect_pytest_prefix/conftest.py",
+     "doc/en/conftest.py",
+     "doc/en/example/conftest.py",
+     "doc/en/example/customdirectory/conftest.py"
+    ]
+   },
+   "pr": 15482,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/config/__init__.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/reports.py",
+     "src/_pytest/terminal.py",
+     "testing/test_reports.py",
+     "testing/test_terminal.py",
+     "testing/test_collect_imported_tests.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15406",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/terminal.py",
+     "src/_pytest/reports.py",
+     "testing/test_reports.py",
+     "testing/test_terminal.py",
+     "src/_pytest/nodeid.py"
+    ]
+   },
+   "pr": 15409,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/terminal.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 6.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.16666666666666666,
+    "recall@5": 0.0,
+    "top5": [
+     "src/_pytest/python.py",
+     "src/_pytest/terminal.py",
+     "src/_pytest/freeze_support.py",
+     "src/_pytest/_io/wcwidth.py",
+     "src/_pytest/assertion/_typing.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15410",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/_io/terminalwriter.py",
+     "src/_pytest/terminal.py",
+     "testing/io/test_terminalwriter.py",
+     "testing/test_terminal.py",
+     "src/_pytest/terminalprogress.py"
+    ]
+   },
+   "pr": 15411,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/_io/terminalwriter.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/approx.py",
+     "src/pytest/__init__.py",
+     "src/_pytest/__init__.py",
+     "src/_pytest/freeze_support.py",
+     "src/_pytest/_io/__init__.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15412",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/approx.py",
+     "testing/python/approx.py",
+     "testing/example_scripts/collect/collect_init_tests/pytest.ini",
+     "testing/example_scripts/customdirectory/pytest.ini",
+     "testing/example_scripts/pytest.ini"
+    ]
+   },
+   "pr": 15486,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/approx.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 1.0,
+    "top5": [
+     "testing/test_python_path.py",
+     "src/_pytest/main.py",
+     "src/_pytest/python.py",
+     "src/pytest/__main__.py",
+     "src/_pytest/monkeypatch.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15432",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/monkeypatch.py",
+     "src/_pytest/_py/path.py",
+     "testing/test_monkeypatch.py",
+     "testing/test_python_path.py",
+     "src/_pytest/config/findpaths.py"
+    ]
+   },
+   "pr": 15433,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/monkeypatch.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/example_scripts/customdirectory/tests/test_first.py",
+     "doc/en/example/fixtures/test_fixtures_order_autouse_temp_effects.py",
+     "testing/example_scripts/warnings/test_group_warnings_by_message_summary/test_1.py",
+     "testing/example_scripts/warnings/test_group_warnings_by_message_summary/test_2.py",
+     "doc/en/example/customdirectory/tests/test_first.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15435",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/pathlib.py",
+     "testing/example_scripts/config/collect_pytest_prefix/conftest.py",
+     "doc/en/example/customdirectory/conftest.py",
+     "testing/example_scripts/customdirectory/conftest.py",
+     "doc/en/conftest.py"
+    ]
+   },
+   "pr": 15458,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/pathlib.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/example_scripts/fixtures/fill_fixtures/test_extend_fixture_module_class.py",
+     "testing/example_scripts/fixtures/test_fixture_named_request.py",
+     "doc/en/example/fixtures/test_fixtures_request_different_scope.py",
+     "testing/example_scripts/fixtures/fill_fixtures/test_extend_fixture_conftest_module/conftest.py",
+     "testing/example_scripts/fixtures/fill_fixtures/test_extend_fixture_conftest_module/__init__.pyi"
+    ]
+   },
+   "case": "pytest-dev/pytest#15436",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/test_scope.py",
+     "src/_pytest/scope.py",
+     "testing/example_scripts/unittest/test_parametrized_fixture_error_message.py",
+     "testing/plugins_integration/pytest.ini",
+     "testing/example_scripts/collect/collect_init_tests/pytest.ini"
+    ]
+   },
+   "pr": 15439,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/fixtures.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 9.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.1111111111111111,
+    "recall@5": 0.0,
+    "top5": [
+     "testing/example_scripts/collect/package_infinite_recursion/tests/test_basic.py",
+     "testing/test_python_path.py",
+     "src/_pytest/main.py",
+     "src/_pytest/nodes.py",
+     "src/_pytest/nodeid.py"
+    ]
+   },
+   "case": "pytest-dev/pytest#15453",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "src/_pytest/junitxml.py",
+     "testing/test_junitxml.py",
+     "src/_pytest/legacypath.py",
+     "testing/example_scripts/unittest/test_unittest_plain_async.py",
+     "src/_pytest/pytester.py"
+    ]
+   },
+   "pr": 15454,
+   "repo": "pytest-dev/pytest",
+   "truth": [
+    "src/_pytest/junitxml.py"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "docs/guide/backend-integration.md",
+     "docs/guide/static-deploy-github-pages.yaml",
+     "packages/create-vite/template-vue/src/main.js",
+     "packages/create-vite/template-qwik/src/main.jsx",
+     "packages/create-vite/template-react/src/main.jsx"
+    ]
+   },
+   "case": "vitejs/vite#22640",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "CONTRIBUTING.md",
+     "packages/vite/types/internal/devtoolsOptions.d.ts",
+     "packages/vite/bin/vite.js",
+     "packages/vite/src/module-runner/createImportMeta.ts",
+     "packages/create-vite/template-preact-ts/vite.config.ts"
+    ]
+   },
+   "pr": 23833,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/create-vite/src/index.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/__tests__/packages/build-project/index.html",
+     "packages/vite/src/node/__tests__/fixtures/public-dir-write-false/index.html",
+     "packages/vite/src/node/__tests__/plugins/fixtures/license/index.html",
+     "packages/vite/src/node/__tests__/fixtures/shared-config-build/emitAssets/entry.js",
+     "packages/vite/src/node/__tests__/fixtures/shared-config-build/emitAssets/test.css"
+    ]
+   },
+   "case": "vitejs/vite#23819",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "packages/vite/src/node/plugins/html.ts",
+     "packages/create-vite/template-lit-ts/index.html",
+     "packages/create-vite/template-lit/index.html",
+     "packages/create-vite/template-preact-ts/index.html",
+     "packages/create-vite/template-preact/index.html"
+    ]
+   },
+   "pr": 23823,
+   "repo": "vitejs/vite",
+   "truth": [
+    ".oxfmtrc.json",
+    "packages/vite/src/node/plugins/html.ts",
+    "playground/html/vite.config.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/plugins/assetImportMetaUrl.ts",
+     "packages/vite/src/node/plugins/workerImportMetaUrl.ts",
+     "packages/vite/src/node/__tests__/plugins/assetImportMetaUrl.spec.ts",
+     "packages/vite/src/node/__tests__/plugins/workerImportMetaUrl.spec.ts",
+     "packages/vite/src/node/ssr/runtime/__tests__/fixtures/worker.mjs"
+    ]
+   },
+   "case": "vitejs/vite#23894",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 5.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.2,
+    "recall@5": 0.5,
+    "top5": [
+     "packages/create-vite/index.js",
+     "CONTRIBUTING.md",
+     "packages/vite/src/node/__tests__/fixtures/config/native-compat/clean/helper.js",
+     "packages/vite/src/node/__tests__/fixtures/config/native-compat/extensionless/helper.js",
+     "packages/vite/src/node/plugins/worker.ts"
+    ]
+   },
+   "pr": 23956,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/plugins/worker.ts",
+    "playground/worker/worker/main-module.js"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/create-vite/template-vue/package.json",
+     "packages/create-vite/template-react/package.json",
+     "packages/create-vite/template-vue-ts/package.json",
+     "packages/create-vite/template-react-ts/package.json",
+     "packages/create-vite/template-vue-ts/tsconfig.app.json"
+    ]
+   },
+   "case": "vitejs/vite#23913",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "CONTRIBUTING.md",
+     "packages/vite/bin/vite.js",
+     "packages/create-vite/template-preact-ts/src/app.css",
+     "packages/create-vite/template-preact-ts/src/app.tsx",
+     "packages/create-vite/template-preact/src/app.css"
+    ]
+   },
+   "pr": 23915,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/create-vite/package.json"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/__tests__/fixtures/dynamic-import-query-fragment/lazy.css",
+     "packages/vite/src/node/__tests__/fixtures/dynamic-import-query-fragment/css-entry.js",
+     "packages/vite/src/node/server/__tests__/fixtures/pnpm/package.json",
+     "packages/vite/src/node/__tests__/fixtures/config/native-import/package.json",
+     "packages/vite/src/node/__tests__/fixtures/shared-plugins/chunk-import-map/lazy.css"
+    ]
+   },
+   "case": "vitejs/vite#23920",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "CONTRIBUTING.md",
+     "packages/vite/bin/vite.js",
+     "packages/vite/src/node/build.ts",
+     "packages/vite/src/node/plugins/modulePreloadPolyfill.ts",
+     "packages/vite/types/hmrPayload.d.ts"
+    ]
+   },
+   "pr": 23922,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/plugins/importAnalysisBuild.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/server/openBrowser.ts",
+     "packages/vite/src/node/server/__tests__/fixtures/pnpm/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/yarn/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/watcher/package.json",
+     "packages/vite/src/node/__tests__/fixtures/config/plugin-module-condition/package.json"
+    ]
+   },
+   "case": "vitejs/vite#23965",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "CONTRIBUTING.md",
+     "packages/vite/src/node/config.ts",
+     "packages/vite/src/node/__tests_dts__/config.ts",
+     "packages/create-vite/template-preact-ts/vite.config.ts",
+     "packages/create-vite/template-preact/vite.config.js"
+    ]
+   },
+   "pr": 24020,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/server/index.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "packages/vite/src/node/__tests__/plugins/importAnalysisBuild.spec.ts",
+     "packages/vite/src/node/__tests__/fixtures/shared-plugins/chunk-import-map/lazy.js",
+     "packages/vite/src/node/__tests__/fixtures/shared-plugins/chunk-import-map/entry.js",
+     "packages/vite/src/node/__tests__/fixtures/shared-plugins/chunk-import-map/lazy.css"
+    ]
+   },
+   "case": "vitejs/vite#23975",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "CONTRIBUTING.md",
+     "packages/vite/src/node/__tests__/plugins/importAnalysisBuild.spec.ts",
+     "packages/vite/src/node/build.ts",
+     "docs/guide/build.md"
+    ]
+   },
+   "pr": 23976,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/plugins/importAnalysisBuild.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/ssr/runtime/__tests__/fixtures/invalid-package/deps/test-dep-invalid-exports/package.json",
+     "packages/vite/src/node/__tests__/fixtures/public-dir-write-false/index.html",
+     "packages/vite/src/node/__tests__/fixtures/scan-subpath-import-glob/package.json",
+     "packages/vite/src/node/ssr/runtime/__tests__/server-worker-runner.invoke.spec.ts",
+     "packages/vite/src/node/__tests__/fixtures/scan-jsx-runtime/entry-glob-custom-oxc.tsx"
+    ]
+   },
+   "case": "vitejs/vite#24010",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 0.3333333333333333,
+    "top5": [
+     "packages/vite/src/node/build.ts",
+     "LICENSE",
+     "packages/vite/src/client/env.ts",
+     "packages/create-vite/template-preact/vite.config.js",
+     "packages/create-vite/template-qwik/vite.config.js"
+    ]
+   },
+   "pr": 24067,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/rolldown.dts.config.ts",
+    "packages/vite/src/node/build.ts",
+    "packages/vite/src/node/plugin.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/server/__tests__/fixtures/deno/nested/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/none/nested/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/pnpm/nested/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/yarn/nested/package.json",
+     "packages/vite/src/node/server/__tests__/fixtures/lerna/nested/package.json"
+    ]
+   },
+   "case": "vitejs/vite#24117",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 2.0,
+    "hit@1": 0.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 0.5,
+    "recall@5": 0.5,
+    "top5": [
+     "packages/vite/bin/vite.js",
+     "packages/vite/src/node/optimizer/scan.ts",
+     "playground/ssr-resolve/vite.config.mjs",
+     "CONTRIBUTING.md",
+     "packages/vite/src/client/tsconfig.json"
+    ]
+   },
+   "pr": 24119,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/optimizer/index.ts",
+    "packages/vite/src/node/optimizer/scan.ts"
+   ]
+  },
+  {
+   "baseline_path_match": {
+    "first_rank": 0.0,
+    "hit@1": 0.0,
+    "hit@3": 0.0,
+    "hit@5": 0.0,
+    "mrr@10": 0.0,
+    "recall@5": 0.0,
+    "top5": [
+     "packages/vite/src/node/__tests__/fixtures/public-dir-write-false/index.html",
+     "packages/vite/src/node/server/__tests__/fixtures/pnpm/package.json",
+     "packages/vite/src/node/__tests__/fixtures/config/import-meta/package.json",
+     "packages/vite/src/node/__tests__/fixtures/config/plugin-module-condition/index.mjs",
+     "packages/vite/src/node/__tests__/fixtures/config/plugin-module-condition/package.json"
+    ]
+   },
+   "case": "vitejs/vite#24245",
+   "issue_names_file": true,
+   "issuelens": {
+    "first_rank": 1.0,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr@10": 1.0,
+    "recall@5": 1.0,
+    "top5": [
+     "packages/vite/src/node/server/pluginContainer.ts",
+     "CONTRIBUTING.md",
+     "packages/vite/package.json",
+     "packages/vite/src/node/optimizer/resolve.ts",
+     "packages/vite/src/node/plugins/resolve.ts"
+    ]
+   },
+   "pr": 24246,
+   "repo": "vitejs/vite",
+   "truth": [
+    "packages/vite/src/node/server/pluginContainer.ts"
+   ]
+  }
+ ],
+ "skipped": []
+}

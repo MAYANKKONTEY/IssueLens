@@ -25,10 +25,10 @@ from urllib.parse import quote, urlencode
 
 import streamlit as st
 
-import config
-import pipeline
-from pipeline import AnalysisBundle, PipelineError
-from sample_data import SAMPLE_ISSUES
+from issuelens import config
+from issuelens import pipeline
+from issuelens.pipeline import AnalysisBundle, PipelineError
+from issuelens.sample_data import SAMPLE_ISSUES
 
 logger = logging.getLogger("issuelens.app")
 
@@ -239,7 +239,7 @@ class _RateStatusBoard:
     def _refresh(self, token_fp: str, token: Optional[str]) -> None:
         status: Dict[str, Any] = {}
         try:
-            from github_client import GitHubClient
+            from issuelens.github_client import GitHubClient
 
             with GitHubClient(token=token or None, timeout=5, max_attempts=1) as client:
                 status = dict(client.get_rate_limit_status())

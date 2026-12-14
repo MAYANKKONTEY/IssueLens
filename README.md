@@ -9,6 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Gemma 4](https://img.shields.io/badge/AI-Gemma%204-4285F4?logo=google&logoColor=white)](https://aistudio.google.com/apikey)
+[![Benchmark](https://img.shields.io/badge/Hit%405-57%25%20on%20100%20real%20issues-22c55e)](./benchmark/RESULTS.md)
 
 <a href="https://mayankkontey.github.io/IssueLens/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20live-in%20your%20browser-2563eb?style=for-the-badge" alt="Try it live in your browser"></a>
 &nbsp;
@@ -19,6 +20,8 @@
 <p>
   <a href="#-why">Why</a> ·
   <a href="#-features">Features</a> ·
+  <a href="#-use-it-everywhere">Use it everywhere</a> ·
+  <a href="#-accuracy">Accuracy</a> ·
   <a href="#-quick-start">Quick start</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-deploy">Deploy</a> ·
@@ -57,6 +60,7 @@ Pasting the issue into a chatbot doesn't fix that, because the chatbot has never
 - **Export & share**: download as Markdown or JSON, or share a link like `?issue=owner/repo#123`.
 - **Grounding enforced in code**: made-up file paths are stripped, and issue text is fenced off against prompt injection.
 - **Works without keys**: an offline mode and pre-computed demo samples need no API key at all.
+- **Five ways in**: web app, in-browser build, CLI, GitHub Action bot and Chrome extension, all on one core package.
 
 <table>
   <tr>
@@ -108,6 +112,90 @@ https://github.com/pallets/flask/blob/main/src/flask/config.py#L95-L115
 The full export continues with the implementation plan, test specs and PR checklist.
 
 </details>
+
+## 🔌 Use it everywhere
+
+| | Best for | Get it |
+|---|---|---|
+| 🌐 **Web app** | Trying it, one issue at a time | [Open in your browser](https://mayankkontey.github.io/IssueLens/), or [run your own](#-quick-start) |
+| ⌨️ **CLI** | Terminal users, scripts, private repos | `pipx install git+https://github.com/MAYANKKONTEY/IssueLens` |
+| 🤖 **GitHub Action** | Maintainers: a guide on every good first issue, automatically | Add the workflow below |
+| 🧩 **Chrome extension** | One click from any GitHub issue page | [Load it unpacked](#chrome-extension) |
+
+### CLI
+
+```bash
+pipx install git+https://github.com/MAYANKKONTEY/IssueLens
+```
+
+```bash
+issuelens analyze pallets/flask#5000 -o guide.md
+```
+
+- `issuelens analyze <issue>`: guide as Markdown (default) or `-f json`, to stdout or `-o FILE`.
+- `issuelens comment <issue>`: post the guide as an issue comment, or `--dry-run` to print it. Needs `GITHUB_TOKEN`.
+- Reads `GEMINI_API_KEY` and `GITHUB_TOKEN` from the environment or a `.env` file. `--offline` skips the AI.
+- Private repositories need `--allow-private` (code snippets are sent to the AI provider).
+- Exit codes: `0` success, `1` error (not found, rate limit, rejected Gemini key), `2` bad input. If the AI is down or out of quota, you get the offline guide instead (exit `0`, mode `offline`).
+
+The core install is small (`pydantic`, `requests`, `python-dotenv`). Add `[ai]` for the Google SDK or `[web]` for the Streamlit UI; without the SDK, a built-in REST client talks to Gemini.
+
+### GitHub Action
+
+Comments a contributor guide when an issue gets a matching label, or when the issue author or a maintainer comments `/issuelens`. Reruns update the same comment instead of posting a new one.
+
+```yaml
+# .github/workflows/issuelens.yml
+name: IssueLens guide
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  guide:
+    if: github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/issuelens')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: MAYANKKONTEY/IssueLens@main
+        with:
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}   # optional: omit for the offline guide
+          labels: "good first issue,help wanted"
+```
+
+| Input | Default | Purpose |
+|---|---|---|
+| `gemini-api-key` | empty | Gemma 4 guide; empty = offline guide |
+| `labels` | `good first issue,help wanted` | Labels that trigger a guide; empty = every opened or labeled issue |
+| `allow-private` | `false` | Allow private repositories |
+| `issue-number` | empty | Issue for `workflow_dispatch` runs |
+| `model`, `app-url`, `python-version`, `github-token` | sensible defaults | See [`action.yml`](./action.yml) |
+
+Outputs: `skipped`, `mode` (`live` / `offline`), `comment-id`. This repository runs the action on its own issues ([`issuelens.yml`](./.github/workflows/issuelens.yml)).
+
+### Chrome extension
+
+Adds an **Open guide in IssueLens** button to every GitHub issue page, plus a toolbar button. It reads only the page address, holds no keys and sends nothing anywhere: it opens IssueLens with `?issue=<url>`.
+
+1. Download `chrome-extension` from the latest [CI run](https://github.com/MAYANKKONTEY/IssueLens/actions/workflows/ci.yml) and unzip it, or use the [`extension/`](./extension) folder of a clone.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the folder.
+3. Optional: in the extension's **Options**, point it at your own deployment (e.g. a Streamlit Cloud URL).
+
+## 📊 Accuracy
+
+How often does IssueLens point at the files that actually fixed an issue? Measured on **100 real issues** from 10 popular repositories (Python, JavaScript/TypeScript, Go and some Rust): for each, the merged pull request that closed it is the ground truth, and files are ranked from the issue text alone on the code as it was *before* the fix.
+
+| Ranker | Hit@1 | Hit@3 | Hit@5 | MRR@10 |
+|---|---|---|---|---|
+| **IssueLens** | **40%** | **49%** | **57%** | **0.46** |
+| Path-match baseline | 11% | 19% | 22% | 0.17 |
+
+- **Hit@5**: a file the fix changed is among the 5 files IssueLens shows (95% CI 47%–67%). That's 2.6× the baseline.
+- **Weak spot:** issues that name no file (Hit@5 36% vs 65% when the issue names one), and fixes in config files (e.g. a dependency bump in `pyproject.toml`). Ranking uses paths, not file contents.
+- Per-repository results, method and caveats: **[benchmark/RESULTS.md](./benchmark/RESULTS.md)**. The [Benchmark workflow](./.github/workflows/benchmark.yml) re-scores every pull request that changes the ranker and commits the new numbers next to the code change.
 
 ## 🚀 Quick start
 
@@ -178,6 +266,7 @@ The UI always tells you which mode produced the guide:
 
 ```mermaid
 flowchart LR
+    W["Web app · CLI ·<br/>Action · extension"] --> A
     A["Issue URL"] --> B{"Cached?"}
     B -- no --> C["<b>github_client</b><br/>repo, issue,<br/>file tree"]
     C --> D["<b>analyzer</b><br/>ranked files,<br/>snippets"]
@@ -189,11 +278,13 @@ flowchart LR
     B -- yes --> UI
 ```
 
-`pipeline.py` runs the steps above. The grounding rules are enforced in code, not left to the prompt:
+`issuelens/pipeline.py` runs the steps above for every entry point. The grounding rules are enforced in code, not left to the prompt:
 
 - A suggested file that isn't in the repo tree is **removed** and listed as an unverified hypothesis.
 - A file is marked *verified* only if a retrieved snippet contains an identifier from the issue (whole-word match).
 - Issue text, comments and the README are fenced off as untrusted data, so instructions hidden in an issue are not followed.
+
+Design decisions, trade-offs and the Action's safety model: **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**.
 
 ## 🌍 Deploy
 
@@ -222,36 +313,44 @@ python -m pytest -q
 ruff check .
 ```
 
-The suite has **465 tests** (unit, integration and Streamlit AppTest) and needs no network or API keys. Two real-browser checks also need Playwright (`pip install playwright`):
+The suite has **518 tests** (unit, integration, CLI, benchmark and Streamlit AppTest) and needs no network or API keys. The extension has its own unit tests (`node --test extension/tests/lib.test.js`). Three real-browser checks also need Playwright (`pip install playwright`):
 
 ```bash
-python tests/e2e/run_e2e.py        # full app against a fake GitHub server
-python tests/e2e/run_web_e2e.py    # boots the GitHub Pages build in Chromium
+python tests/e2e/run_e2e.py            # full app against a fake GitHub server
+python tests/e2e/run_web_e2e.py        # boots the GitHub Pages build in Chromium
+python tests/e2e/run_extension_e2e.py  # loads the Chrome extension against fake GitHub pages
 ```
 
 To reuse a Chrome/Chromium you already have instead of `playwright install`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
 
-CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, a server smoke test and a Docker build on every push.
+CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, the three browser checks, a server smoke test, a Docker build, a clean wheel install with a CLI run, the composite Action and the extension package on every push. The [benchmark](./.github/workflows/benchmark.yml) runs on pull requests that touch the ranker.
 
 ## 📁 Project structure
 
 ```
-app.py              Streamlit UI (no business logic)
-pipeline.py         Orchestration, shared cache, quotas, AI concurrency, export
-config.py           Settings from st.secrets / environment / .env
-github_client.py    GitHub REST client (retries, rate limits, URL parsing)
-analyzer.py         Keyword extraction, file ranking, evidence snippets
-ai_engine.py        Gemma 4 prompt, retries, JSON repair, grounding enforcement
-sample_data.py      Pre-computed demo samples
-web/                In-browser (stlite) build for GitHub Pages
-scripts/            Web build + architecture PDF generator
-tests/              Unit, integration, AppTest, e2e and load tests
-docs/               Demo script, quality report, architecture PDF
+app.py                  Streamlit UI (no business logic)
+issuelens/
+  pipeline.py           Orchestration, shared cache, quotas, AI concurrency, export
+  github_client.py      GitHub REST client (retries, rate limits, URL parsing)
+  analyzer.py           Keyword extraction, file ranking, evidence snippets
+  ai_engine.py          Gemma 4 prompt, retries, JSON repair, grounding enforcement
+  cli.py                `issuelens` command: analyze, comment, action
+  comment.py            Safe issue-comment rendering and create-or-update
+  config.py             Settings from st.secrets / environment / .env
+action.yml              GitHub Action (composite)
+extension/              Chrome extension (Manifest V3)
+benchmark/              File-localization benchmark on real issues
+web/                    In-browser (stlite) build for GitHub Pages
+scripts/                Web build, extension packaging, icons, architecture PDF
+tests/                  Unit, integration, AppTest, e2e and load tests
+docs/                   Architecture, demo script, quality report
 ```
 
 <details>
 <summary><b>More docs</b></summary>
 
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): design decisions, trade-offs, Action safety, testing strategy
+- [benchmark/RESULTS.md](./benchmark/RESULTS.md): full benchmark results and method
 - [DEPLOY.md](./DEPLOY.md): every hosting option, capacity notes and a post-deploy checklist
 - [docs/DEMO.md](./docs/DEMO.md): 60-second and 2-minute demo scripts
 - [docs/QUALITY_REPORT.md](./docs/QUALITY_REPORT.md): requirement-by-requirement quality report
@@ -261,12 +360,12 @@ docs/               Demo script, quality report, architecture PDF
 
 ## 🧰 Tech stack
 
-**Python** · **Streamlit** · **Gemma 4** (`google-genai`) · **Pydantic** · **Requests** · **stlite** (in-browser build) · **pytest** + **Playwright** · **ruff** · **Docker** · **GitHub Actions**
+**Python** · **Streamlit** · **Gemma 4** (`google-genai` or REST) · **Pydantic** · **Requests** · **stlite** (in-browser build) · **Chrome Manifest V3** · **pytest** + **Playwright** + **node:test** · **ruff** · **Docker** · **GitHub Actions**
 
 ## 🚧 Limitations
 
-- Public repositories only.
-- Ranking uses paths and identifiers from the issue, so a function in an unrelated file name (e.g. `utils.py`) can be missed.
+- The web app reads public repositories only; the CLI and the Action can read private ones when you opt in.
+- Ranking uses paths and identifiers from the issue, so a function in an unrelated file name (e.g. `utils.py`) can be missed. The [benchmark](#-accuracy) puts a number on this.
 - Very large repos are sampled: the tree is capped at 4,000 files and each file at 60 KB.
 - The guide is a starting point, not a verified fix. Always read the linked code.
 

@@ -1,6 +1,7 @@
 # Deploying IssueLens
 
-IssueLens is a single Streamlit app (`app.py`). Pick **one** option below.
+The IssueLens web app is a single Streamlit app (`app.py`) on top of the `issuelens` package. Pick **one** option below.
+The CLI, GitHub Action and Chrome extension need no hosting: see [F](#f-cli-github-action-and-chrome-extension-no-hosting-needed).
 All options need the same two secrets:
 
 | Secret | Required? | Where to get it |
@@ -97,6 +98,20 @@ How it differs from the server version:
 - **First load takes about 10–30 seconds** while the browser downloads Python; repeat visits are faster.
 
 Build it locally with `python scripts/build_web.py _site`, then `python -m http.server -d _site 8000`.
+
+---
+
+## F. CLI, GitHub Action and Chrome extension (no hosting needed)
+
+- **CLI:** `pipx install git+https://github.com/MAYANKKONTEY/IssueLens`, then `issuelens analyze owner/repo#123`.
+  Keys come from the environment or a `.env` file in the current folder.
+- **GitHub Action:** copy the workflow from the README into `.github/workflows/` of any repository. Add
+  `GEMINI_API_KEY` under **Settings → Secrets and variables → Actions** for AI guides; without it the comment is the
+  offline guide. The workflow needs `issues: write`.
+- **Chrome extension:** load `extension/` unpacked (`chrome://extensions` → Developer mode → Load unpacked). By
+  default it opens the GitHub Pages build; after deploying option A, set your `*.streamlit.app` URL in the
+  extension's **Options** so guides use your server keys and shared cache. Publishing to the Chrome Web Store
+  needs a developer account; upload the zip from `python scripts/build_extension.py`.
 
 ---
 

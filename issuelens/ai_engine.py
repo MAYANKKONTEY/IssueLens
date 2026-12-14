@@ -32,8 +32,8 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-import analyzer
-from sample_data import DEMO_SAMPLE_LABEL, SAMPLE_ISSUES
+from . import analyzer
+from .sample_data import DEMO_SAMPLE_LABEL, SAMPLE_ISSUES
 
 logger = logging.getLogger(__name__)
 

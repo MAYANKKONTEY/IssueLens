@@ -87,10 +87,10 @@ def start_fake_github() -> str:
 
 GH_BASE = start_fake_github()
 
-import ai_engine  # noqa: E402
-import pipeline  # noqa: E402
-from pipeline import PipelineError  # noqa: E402
-from sample_data import SAMPLE_ISSUES  # noqa: E402
+from issuelens import ai_engine  # noqa: E402
+from issuelens import pipeline  # noqa: E402
+from issuelens.pipeline import PipelineError  # noqa: E402
+from issuelens.sample_data import SAMPLE_ISSUES  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Fake Gemini client

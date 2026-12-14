@@ -8,10 +8,10 @@ from typing import Any, Dict, List
 
 import pytest
 
-import github_client
-import pipeline
-from github_client import GitHubClient, RepoMetadata
-from sample_data import SAMPLE_ISSUES
+from issuelens import github_client
+from issuelens import pipeline
+from issuelens.github_client import GitHubClient, RepoMetadata
+from issuelens.sample_data import SAMPLE_ISSUES
 
 st = pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402

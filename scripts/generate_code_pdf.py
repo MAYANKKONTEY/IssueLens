@@ -263,10 +263,10 @@ def build_pdf():
     # Section 2: Full Source Code
     # -------------------------------------------------------------------------
     source_files = [
-        ("github_client.py", "GitHub REST API Client & Rate Limit Tracker", os.path.join(PROJECT_ROOT, "github_client.py")),
-        ("analyzer.py", "Deterministic Keyword Extraction & File Ranking", os.path.join(PROJECT_ROOT, "analyzer.py")),
-        ("ai_engine.py", "Gemma 4 Engine & Pydantic Schema Validation", os.path.join(PROJECT_ROOT, "ai_engine.py")),
-        ("sample_data.py", "Verified Benchmark Issues & Ground-Truth Evidence", os.path.join(PROJECT_ROOT, "sample_data.py")),
+        ("github_client.py", "GitHub REST API Client & Rate Limit Tracker", os.path.join(PROJECT_ROOT, "issuelens", "github_client.py")),
+        ("analyzer.py", "Deterministic Keyword Extraction & File Ranking", os.path.join(PROJECT_ROOT, "issuelens", "analyzer.py")),
+        ("ai_engine.py", "Gemma 4 Engine & Pydantic Schema Validation", os.path.join(PROJECT_ROOT, "issuelens", "ai_engine.py")),
+        ("sample_data.py", "Verified Benchmark Issues & Ground-Truth Evidence", os.path.join(PROJECT_ROOT, "issuelens", "sample_data.py")),
         ("app.py", "Streamlit Developer Dashboard & Interactive UI", os.path.join(PROJECT_ROOT, "app.py")),
         ("tests/test_suite.py", "Automated 16-Point QA Regression Test Suite", os.path.join(PROJECT_ROOT, "tests", "test_suite.py")),
         ("requirements.txt", "Project Dependencies Specification", os.path.join(PROJECT_ROOT, "requirements.txt")),

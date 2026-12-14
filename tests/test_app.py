@@ -10,9 +10,9 @@ import pytest
 st = pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-import github_client  # noqa: E402
-import pipeline  # noqa: E402
-from sample_data import SAMPLE_ISSUES  # noqa: E402
+from issuelens import github_client  # noqa: E402
+from issuelens import pipeline  # noqa: E402
+from issuelens.sample_data import SAMPLE_ISSUES  # noqa: E402
 
 APP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app.py")
 XSS = "<img src=x onerror=alert(1)>"

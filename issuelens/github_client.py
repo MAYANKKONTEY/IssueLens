@@ -475,6 +475,8 @@ class GitHubClient:
         exponential backoff + jitter, honouring small ``Retry-After`` values.
         Never retries 4xx responses.
         """
+        # retry=False: one attempt only, for writes that must not be duplicated (POST).
+        max_attempts = self.max_attempts if kwargs.pop("retry", True) else 1
         kwargs.setdefault("timeout", (self.CONNECT_TIMEOUT, self.timeout))
         attempt = 0
         waited = 0.0
@@ -484,7 +486,7 @@ class GitHubClient:
             try:
                 resp = self.session.request(method, url, **kwargs)
             except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
-                if attempt < self.max_attempts and waited + backoff <= self.MAX_TOTAL_RETRY_WAIT:
+                if attempt < max_attempts and waited + backoff <= self.MAX_TOTAL_RETRY_WAIT:
                     waited += backoff
                     self._sleep(backoff)
                     continue
@@ -502,7 +504,7 @@ class GitHubClient:
                     f"Network error communicating with GitHub: {self._redact(_clean_text(exc))}"
                 ) from None
 
-            if resp.status_code in self.RETRYABLE_STATUS and attempt < self.max_attempts:
+            if resp.status_code in self.RETRYABLE_STATUS and attempt < max_attempts:
                 retry_after = self._retry_after_seconds(resp)
                 if retry_after is not None:
                     delay = retry_after if retry_after <= self.MAX_RETRY_AFTER else None
@@ -911,6 +913,51 @@ class GitHubClient:
     get_file_content = fetch_file_content
 
     # -- rate limit ---------------------------------------------------------
+
+    # -- issue comments (used by the GitHub Action; needs a token with issues:write) --------
+
+    def list_issue_comments(self, owner: str, repo: str, issue_number: int, max_pages: int = 10) -> List[Dict[str, Any]]:
+        """Return up to ``max_pages * 100`` comments, oldest first (id, body, user login)."""
+        out: List[Dict[str, Any]] = []
+        for page in range(1, max(1, int(max_pages)) + 1):
+            resp = self._request(
+                "GET",
+                f"/repos/{self._seg(owner)}/{self._seg(repo)}/issues/{int(issue_number)}/comments",
+                params={"per_page": 100, "page": page},
+            )
+            data = self._json(resp)
+            if not isinstance(data, list):
+                break
+            for c in data:
+                if isinstance(c, dict) and isinstance(c.get("id"), int):
+                    out.append({"id": c["id"], "body": str(c.get("body") or ""),
+                                "user": str((c.get("user") or {}).get("login") or "")})
+            if len(data) < 100:
+                break
+        return out
+
+    def get_json(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Any:
+        """GET any REST endpoint (e.g. ``/search/issues``) with the client's retries and error mapping."""
+        return self._json(self._request("GET", endpoint, params=params or None))
+
+    def create_issue_comment(self, owner: str, repo: str, issue_number: int, body: str) -> Dict[str, Any]:
+        resp = self._request(
+            "POST",
+            f"/repos/{self._seg(owner)}/{self._seg(repo)}/issues/{int(issue_number)}/comments",
+            json={"body": body},
+            retry=False,  # a retried POST could post the comment twice
+        )
+        data = self._json(resp)
+        return data if isinstance(data, dict) else {}
+
+    def update_issue_comment(self, owner: str, repo: str, comment_id: int, body: str) -> Dict[str, Any]:
+        resp = self._request(
+            "PATCH",
+            f"/repos/{self._seg(owner)}/{self._seg(repo)}/issues/comments/{int(comment_id)}",
+            json={"body": body},
+        )
+        data = self._json(resp)
+        return data if isinstance(data, dict) else {}
 
     def get_rate_limit_status(self) -> Dict[str, Any]:
         """Fetch current rate limit status (GET /rate_limit does not consume quota)."""

@@ -9,8 +9,8 @@ import pytest
 import requests
 from requests.structures import CaseInsensitiveDict
 
-import github_client
-from github_client import (
+from issuelens import github_client
+from issuelens.github_client import (
     GitHubAPIError,
     GitHubClient,
     GitHubNetworkError,
@@ -766,3 +766,55 @@ def test_public_aliases_exist():
         assert callable(getattr(GitHubClient, name))
     assert github_client.GitHubRateLimitError is RateLimitExceededError
     assert github_client.GitHubResourceNotFoundError is ResourceNotFoundError
+
+
+# ---------------------------------------------------------------------------
+# issue comments (GitHub Action)
+# ---------------------------------------------------------------------------
+
+
+def _comments(start, n):
+    return [{"id": i, "body": f"c{i}", "user": {"login": "u"}} for i in range(start, start + n)]
+
+
+def test_list_issue_comments_paginates(make_client):
+    client, router = make_client([("/issues/3/comments", [
+        make_response(json_body=_comments(1, 100)),
+        make_response(json_body=_comments(101, 2)),
+    ])], token=TOKEN)
+    out = client.list_issue_comments("o", "r", 3)
+    assert [c["id"] for c in out] == list(range(1, 103))
+    assert out[0] == {"id": 1, "body": "c1", "user": "u"}
+    assert [kw["params"]["page"] for _, _, kw in router.calls] == [1, 2]
+
+
+def test_create_issue_comment_is_never_retried(make_client):
+    # A retried POST could post the guide twice.
+    client, router = make_client([("/issues/3/comments", make_response(502, json_body={"message": "bad gateway"}))],
+                                 token=TOKEN)
+    with pytest.raises(GitHubAPIError):
+        client.create_issue_comment("o", "r", 3, "hello")
+    assert len(router.calls) == 1
+    method, url, kw = router.calls[0]
+    assert method == "POST" and kw["json"] == {"body": "hello"} and "retry" not in kw
+
+
+def test_update_issue_comment_uses_patch(make_client):
+    client, router = make_client([("/issues/comments/9", make_response(json_body={"id": 9}))], token=TOKEN)
+    assert client.update_issue_comment("o", "r", 9, "new")["id"] == 9
+    assert router.calls[0][0] == "PATCH"
+
+
+def test_get_requests_are_still_retried(make_client):
+    client, router = make_client([("/issues/3/comments", [
+        make_response(503), make_response(json_body=_comments(1, 1)),
+    ])], token=TOKEN)
+    assert len(client.list_issue_comments("o", "r", 3)) == 1
+    assert len(router.calls) == 2
+
+
+def test_get_json_passes_params_and_retries(make_client):
+    client, router = make_client([("/search/issues", [make_response(503), make_response(200, {"items": []})])])
+    assert client.get_json("/search/issues", {"q": "repo:a/b"}) == {"items": []}
+    assert len(router.calls) == 2
+    assert router.calls[-1][2]["params"] == {"q": "repo:a/b"}
