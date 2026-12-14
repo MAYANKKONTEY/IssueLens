@@ -142,7 +142,7 @@ The core install is small (`pydantic`, `requests`, `python-dotenv`). Add `[ai]` 
 
 ### GitHub Action
 
-Comments a contributor guide when an issue gets a matching label, or when the issue author or a maintainer comments `/issuelens`. Reruns update the same comment instead of posting a new one.
+Comments a contributor guide when an issue gets a matching label, or when the issue author or a maintainer comments `/issuelens`. One guide per issue: label events skip issues that already have one, and `/issuelens` refreshes it in place.
 
 ```yaml
 # .github/workflows/issuelens.yml
@@ -155,6 +155,9 @@ on:
 permissions:
   contents: read
   issues: write
+concurrency:   # one run per issue at a time, so "opened" + "labeled" can't post two guides
+  group: issuelens-${{ github.event.issue.number }}
+  cancel-in-progress: false
 jobs:
   guide:
     if: github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/issuelens')

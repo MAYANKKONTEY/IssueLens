@@ -22,6 +22,9 @@ from .config import get_raw, get_secret
 EXIT_OK, EXIT_ERROR, EXIT_USAGE = 0, 1, 2
 PRIVATE_HINT = ("Private repositories are off by default because code snippets are sent to the AI model. "
                 "Pass --allow-private (CLI) or `allow-private: true` (GitHub Action) to opt in.")
+# The web app's "not found" hint says private repositories are unsupported; here they are.
+NOT_FOUND_HINT = ("Check the spelling. For a private repository, set GITHUB_TOKEN to a token that can read it "
+                  "and pass --allow-private (CLI) or `allow-private: true` (GitHub Action).")
 
 
 # ---------------------------------------------------------------------------
@@ -48,7 +51,12 @@ def _report_error(exc: Exception, stream: TextIO) -> int:
 
     if isinstance(exc, PipelineError):
         print(f"error: {exc.user_message}", file=stream)
-        hint = PRIVATE_HINT if "private repository" in exc.user_message else exc.hint
+        if "private repository" in exc.user_message:
+            hint = PRIVATE_HINT
+        elif exc.kind == "not_found":
+            hint = NOT_FOUND_HINT
+        else:
+            hint = exc.hint
         if hint:
             print(f"hint: {hint}", file=stream)
         return EXIT_USAGE if exc.kind == "invalid_url" else EXIT_ERROR
@@ -219,6 +227,22 @@ def cmd_action(args: argparse.Namespace, env: Optional[Dict[str, str]] = None) -
         print("::error::A GitHub token with issues: write is required (input github-token).")
         return EXIT_USAGE
     allow_private = _input(env, "allow-private", "false").lower() in ("1", "true", "yes", "on")
+    if event_name == "issues":
+        # An issue opened with a matching label fires both "opened" and "labeled", and a second
+        # matching label fires "labeled" again. Only the first run writes the guide; "/issuelens"
+        # or a manual run refreshes it.
+        from .comment import find_guide_comment
+        try:
+            with GitHubClient(token=token) as client:
+                existing = find_guide_comment(client.list_issue_comments(owner, repo, number))
+        except Exception as exc:  # noqa: BLE001 - the upsert below reports real problems
+            print(f"::warning::Could not check for an existing guide: {type(exc).__name__}")
+            existing = None
+        if existing:
+            reason = "a guide is already posted (comment /issuelens to refresh it)"
+            print(f"::notice::IssueLens skipped: {reason}.")
+            _set_output(env, skipped="true", reason=reason, comment_id=existing["id"])
+            return EXIT_OK
     print(f"IssueLens: analyzing {full_name}#{number} ({reason})")
     try:
         bundle = _analyze(f"{full_name}#{number}", offline=False, allow_private=allow_private, quiet=False,

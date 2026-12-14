@@ -917,7 +917,7 @@ class GitHubClient:
     # -- issue comments (used by the GitHub Action; needs a token with issues:write) --------
 
     def list_issue_comments(self, owner: str, repo: str, issue_number: int, max_pages: int = 10) -> List[Dict[str, Any]]:
-        """Return up to ``max_pages * 100`` comments, oldest first (id, body, user login)."""
+        """Return up to ``max_pages * 100`` comments, oldest first (id, body, login, user type, association)."""
         out: List[Dict[str, Any]] = []
         for page in range(1, max(1, int(max_pages)) + 1):
             resp = self._request(
@@ -930,8 +930,11 @@ class GitHubClient:
                 break
             for c in data:
                 if isinstance(c, dict) and isinstance(c.get("id"), int):
+                    user = c.get("user") or {}
                     out.append({"id": c["id"], "body": str(c.get("body") or ""),
-                                "user": str((c.get("user") or {}).get("login") or "")})
+                                "user": str(user.get("login") or ""),
+                                "user_type": str(user.get("type") or ""),
+                                "author_association": str(c.get("author_association") or "").upper()})
             if len(data) < 100:
                 break
         return out

@@ -774,7 +774,8 @@ def test_public_aliases_exist():
 
 
 def _comments(start, n):
-    return [{"id": i, "body": f"c{i}", "user": {"login": "u"}} for i in range(start, start + n)]
+    return [{"id": i, "body": f"c{i}", "user": {"login": "u", "type": "User"}, "author_association": "member"}
+            for i in range(start, start + n)]
 
 
 def test_list_issue_comments_paginates(make_client):
@@ -784,7 +785,7 @@ def test_list_issue_comments_paginates(make_client):
     ])], token=TOKEN)
     out = client.list_issue_comments("o", "r", 3)
     assert [c["id"] for c in out] == list(range(1, 103))
-    assert out[0] == {"id": 1, "body": "c1", "user": "u"}
+    assert out[0] == {"id": 1, "body": "c1", "user": "u", "user_type": "User", "author_association": "MEMBER"}
     assert [kw["params"]["page"] for _, _, kw in router.calls] == [1, 2]
 
 
