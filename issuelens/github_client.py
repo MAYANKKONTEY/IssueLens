@@ -867,8 +867,9 @@ class GitHubClient:
 
         Uses ``branch`` or ``ref`` (callers should pass the repo default
         branch; ``HEAD`` is used when neither is given). Returns None for
-        missing (404) or binary files. Falls back to the contents API only
-        when the raw download fails for a reason other than 404.
+        missing (404) or binary files. Falls back to the contents API when
+        the raw download fails for a reason other than 404, or on a 404 sent
+        with a token (raw answers 404 for a token it rejects).
         """
         clean_path = (path or "").strip().lstrip("/")
         if not clean_path:
@@ -886,7 +887,10 @@ class GitHubClient:
             try:
                 if resp.status_code == 200:
                     return self._decode_file_bytes(self._read_bounded(resp))
-                if resp.status_code == 404:
+                # raw.githubusercontent.com answers 404 (not 401) when the token it is sent
+                # is rejected, so with a token a 404 is ambiguous: ask the contents API,
+                # which reports the real outcome. Anonymous 404 means the file is missing.
+                if resp.status_code == 404 and not self.token:
                     return None
             finally:
                 resp.close()

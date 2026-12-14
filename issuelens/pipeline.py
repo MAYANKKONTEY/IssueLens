@@ -1126,7 +1126,9 @@ def bundle_to_markdown(bundle: AnalysisBundle) -> str:
     out.append("")
     out.append(f"- Issue: {issue.get('html_url', '')}")
     out.append(f"- Repository: {repo.get('html_url', '')} (default branch `{repo.get('default_branch', 'main')}`)")
-    out.append(f"- Mode: {MODE_LABELS.get(bundle.mode, bundle.mode)}" + (f" - model `{bundle.model_name}`" if bundle.model_name else ""))
+    # Only a live run has a model worth naming; offline/demo labels would just repeat the mode.
+    show_model = bundle.mode == "live" and bundle.model_name
+    out.append(f"- Mode: {MODE_LABELS.get(bundle.mode, bundle.mode)}" + (f" - model `{bundle.model_name}`" if show_model else ""))
     if issue.get("labels"):
         out.append(f"- Labels: {', '.join(issue['labels'])}")
     out.append("")
