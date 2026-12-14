@@ -811,3 +811,10 @@ def test_get_requests_are_still_retried(make_client):
     ])], token=TOKEN)
     assert len(client.list_issue_comments("o", "r", 3)) == 1
     assert len(router.calls) == 2
+
+
+def test_get_json_passes_params_and_retries(make_client):
+    client, router = make_client([("/search/issues", [make_response(503), make_response(200, {"items": []})])])
+    assert client.get_json("/search/issues", {"q": "repo:a/b"}) == {"items": []}
+    assert len(router.calls) == 2
+    assert router.calls[-1][2]["params"] == {"q": "repo:a/b"}

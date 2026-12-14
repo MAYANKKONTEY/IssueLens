@@ -61,3 +61,6 @@ htmlcov/
 # Keep Streamlit config (no secrets) under version control
 !.streamlit/config.toml
 _site/
+
+# Benchmark file-tree cache (restored by actions/cache in CI)
+.bench-cache/

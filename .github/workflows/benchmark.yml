@@ -1,0 +1,82 @@
+name: Benchmark
+
+# Measures how often IssueLens ranks the files that actually fixed real issues.
+# On a pull request that touches the ranking code, results are committed back to the PR branch so
+# the diff shows the accuracy change next to the code change. Commits made with GITHUB_TOKEN do not
+# start new workflow runs, so this cannot loop.
+
+on:
+  pull_request:
+    paths:
+      - "issuelens/analyzer.py"
+      - "benchmark/**"
+      - ".github/workflows/benchmark.yml"
+  workflow_dispatch:
+    inputs:
+      recollect:
+        description: "Collect a fresh set of cases from GitHub history first"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: File-ranking accuracy on real issues
+    # Fork PRs get a read-only token and cannot push results; skip them.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install IssueLens
+        run: python -m pip install --quiet --disable-pip-version-check .
+      - name: Restore cached file trees
+        uses: actions/cache@v4
+        with:
+          path: .bench-cache
+          key: bench-trees-${{ hashFiles('benchmark/cases.jsonl') }}
+          restore-keys: bench-trees-
+      - name: Collect cases (first run, or on request)
+        if: hashFiles('benchmark/cases.jsonl') == '' || inputs.recollect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m benchmark collect
+      - name: Rank and score
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m benchmark run --summary "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            benchmark/cases.jsonl
+            benchmark/results.json
+            benchmark/RESULTS.md
+      - name: Commit results to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git add benchmark/cases.jsonl benchmark/results.json benchmark/RESULTS.md
+          if git diff --cached --quiet; then
+            echo "Benchmark results unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update benchmark results"
+          git push origin "HEAD:refs/heads/$BRANCH"

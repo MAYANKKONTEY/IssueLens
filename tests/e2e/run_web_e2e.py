@@ -118,6 +118,12 @@ def main() -> int:
                 if shots:
                     page.screenshot(path=str(shots / "web_02_demo.png"), full_page=True)
 
+                # Deep link, as the Chrome extension and the Action comment build it.
+                page.goto(f"http://127.0.0.1:{port}/?issue=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask"
+                          "%2Fissues%2F5000&demo=1")
+                ok = wait_for(lambda: "Files & Evidence" in text(), BOOT_TIMEOUT_S)
+                check(ok and not crashed(), "?issue= deep link opens the guide in the browser build")
+
                 if args.live_github:
                     box = page.locator("input[type='text']").first
                     box.fill("https://github.com/pallets/click/issues/2000")

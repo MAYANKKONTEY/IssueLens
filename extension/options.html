@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>IssueLens extension settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1><img src="icons/icon48.png" alt="" width="32" height="32"> IssueLens settings</h1>
+    <form id="settings" novalidate>
+      <fieldset>
+        <legend>Where should guides open?</legend>
+        <label class="choice">
+          <input type="radio" name="target" value="default" checked>
+          <span><strong>Hosted IssueLens</strong> (runs in your browser, nothing to install)<br>
+            <code id="default-url"></code></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="target" value="custom">
+          <span><strong>My own deployment</strong>, for example a Streamlit Cloud app or <code>http://localhost:8501</code></span>
+        </label>
+        <input type="url" id="custom-url" placeholder="https://your-app.streamlit.app/" aria-label="Custom IssueLens URL"
+               autocomplete="off" spellcheck="false">
+      </fieldset>
+      <label class="check">
+        <input type="checkbox" id="show-button" checked>
+        Show the floating button on GitHub issue pages
+      </label>
+      <p class="hint">The toolbar icon works on any issue page even with the floating button off.</p>
+      <div class="row">
+        <button type="submit">Save</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <p class="privacy">The extension reads only the address of GitHub issue pages you visit, to build the link.
+      It sends nothing anywhere; IssueLens itself fetches the issue when you open the guide.</p>
+  </main>
+  <script src="lib.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

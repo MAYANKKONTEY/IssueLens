@@ -936,6 +936,10 @@ class GitHubClient:
                 break
         return out
 
+    def get_json(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Any:
+        """GET any REST endpoint (e.g. ``/search/issues``) with the client's retries and error mapping."""
+        return self._json(self._request("GET", endpoint, params=params or None))
+
     def create_issue_comment(self, owner: str, repo: str, issue_number: int, body: str) -> Dict[str, Any]:
         resp = self._request(
             "POST",
