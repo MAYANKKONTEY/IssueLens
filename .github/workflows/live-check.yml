@@ -1,0 +1,58 @@
+name: Live site check
+
+# Opens the deployed web app in a real browser after every deploy and once a day, so a broken
+# or missing GitHub Pages site (a 404, a boot error, a dead deep link) shows up as a red run
+# instead of being found by a visitor.
+
+on:
+  workflow_run:
+    workflows: ["Deploy web app (GitHub Pages)"]
+    types: [completed]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for GitHub Pages to serve the site
+        run: |
+          # https://<owner>.github.io/<repo>/ — the repository part of the path is case-sensitive.
+          owner="${GITHUB_REPOSITORY%%/*}"
+          url="https://${owner,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          echo "SITE_URL=$url" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::$url did not answer 200 within 10 minutes. Check Settings -> Pages (source: gh-pages branch)."
+          exit 1
+      - name: Install Playwright
+        run: |
+          pip install requests "playwright>=1.45,<2"
+          python -m playwright install --with-deps chromium
+      - name: Open the live site in Chromium
+        # No --live-github: shared runner IPs often exhaust the anonymous GitHub quota (false alarms).
+        run: python tests/e2e/run_web_e2e.py --url "$SITE_URL" --screenshots live-shots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-site-screenshots
+          path: live-shots/

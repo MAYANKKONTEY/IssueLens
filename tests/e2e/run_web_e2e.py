@@ -1,8 +1,9 @@
 """Browser end-to-end check for the in-browser (stlite / GitHub Pages) build.
 
-Usage:  python tests/e2e/run_web_e2e.py [--live-github] [--screenshots DIR]
+Usage:  python tests/e2e/run_web_e2e.py [--live-github] [--screenshots DIR] [--url URL]
 
-Builds the static site, serves it locally, and drives Chromium:
+Builds the static site, serves it locally (or, with --url, uses an already deployed copy such
+as https://mayankkontey.github.io/IssueLens/), and drives Chromium:
   1. the app boots inside the browser (Pyodide) with no Python exception;
   2. a demo sample renders all result tabs (no network needed beyond the CDN);
   3. with --live-github, a real public issue is analyzed straight from the
@@ -38,22 +39,39 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live-github", action="store_true")
     ap.add_argument("--screenshots", default="")
+    ap.add_argument("--url", default="", help="test this deployed site instead of a local build")
     args = ap.parse_args()
     shots = Path(args.screenshots) if args.screenshots else None
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
 
-    site = Path(tempfile.mkdtemp(prefix="issuelens_site_"))
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "build_web.py"), str(site)], check=True)
-    port = free_port()
-    server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "-d", str(site), "-b", "127.0.0.1"],
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     failures: list[str] = []
 
     def check(cond: bool, msg: str) -> None:
         print(("PASS " if cond else "FAIL ") + msg, flush=True)
         if not cond:
             failures.append(msg)
+
+    server = None
+    if args.url:
+        base = args.url if args.url.endswith("/") else args.url + "/"
+        import requests
+
+        try:
+            status = requests.get(base, timeout=30).status_code
+        except requests.RequestException as exc:
+            status = f"unreachable ({type(exc).__name__})"
+        check(status == 200, f"{base} answers HTTP 200 (got {status})")
+        if status != 200:
+            print(f"\n{len(failures)} failure(s)")
+            return 1
+    else:
+        site = Path(tempfile.mkdtemp(prefix="issuelens_site_"))
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "build_web.py"), str(site)], check=True)
+        port = free_port()
+        base = f"http://127.0.0.1:{port}/"
+        server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "-d", str(site),
+                                   "-b", "127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     try:
         time.sleep(0.8)
@@ -97,7 +115,7 @@ def main() -> int:
                 return False
 
             t0 = time.time()
-            page.goto(f"http://127.0.0.1:{port}/")
+            page.goto(base)
             booted = wait_for(lambda: "How to use IssueLens" in text(), BOOT_TIMEOUT_S)
             check(booted and not crashed(), f"app boots in the browser ({time.time() - t0:.0f}s)")
             if not booted:
@@ -119,8 +137,7 @@ def main() -> int:
                     page.screenshot(path=str(shots / "web_02_demo.png"), full_page=True)
 
                 # Deep link, as the Chrome extension and the Action comment build it.
-                page.goto(f"http://127.0.0.1:{port}/?issue=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask"
-                          "%2Fissues%2F5000&demo=1")
+                page.goto(f"{base}?issue=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Fissues%2F5000&demo=1")
                 ok = wait_for(lambda: "Files & Evidence" in text(), BOOT_TIMEOUT_S)
                 check(ok and not crashed(), "?issue= deep link opens the guide in the browser build")
 
@@ -137,7 +154,8 @@ def main() -> int:
             check(not errors, f"no JS page errors {errors[:3]}")
             browser.close()
     finally:
-        server.terminate()
+        if server:
+            server.terminate()
 
     print(f"\n{len(failures)} failure(s)")
     return 1 if failures else 0

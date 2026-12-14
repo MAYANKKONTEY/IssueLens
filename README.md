@@ -327,7 +327,7 @@ python tests/e2e/run_extension_e2e.py  # loads the Chrome extension against fake
 
 To reuse a Chrome/Chromium you already have instead of `playwright install`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
 
-CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, the three browser checks, a server smoke test, a Docker build, a clean wheel install with a CLI run, the composite Action and the extension package on every push. The [benchmark](./.github/workflows/benchmark.yml) runs on pull requests that touch the ranker.
+CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, the three browser checks, a server smoke test, a Docker build, a clean wheel install with a CLI run, the composite Action and the extension package on every push. The [benchmark](./.github/workflows/benchmark.yml) runs on pull requests that touch the ranker. A [live site check](./.github/workflows/live-check.yml) opens the deployed web app in Chromium after every deploy and once a day, so a 404 or a boot error turns a run red.
 
 ## 📁 Project structure
 
