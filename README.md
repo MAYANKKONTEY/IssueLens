@@ -291,7 +291,7 @@ Design decisions, trade-offs and the Action's safety model: **[docs/ARCHITECTURE
 Two flavours, both covered step by step in **[DEPLOY.md](./DEPLOY.md)**:
 
 - **Server version**: full app, shared cache, your server's Gemini key. Runs on Streamlit Community Cloud, Render ([`render.yaml`](./render.yaml)), Docker or Hugging Face Spaces.
-- **In-browser version**: GitHub Pages via [`pages.yml`](./.github/workflows/pages.yml) and [`scripts/build_web.py`](./scripts/build_web.py). Free, never sleeps, visitors bring their own key. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+- **In-browser version**: GitHub Pages via [`pages.yml`](./.github/workflows/pages.yml) and [`scripts/build_web.py`](./scripts/build_web.py). Free, never sleeps, visitors bring their own key. Every push to `main` redeploys it to the `gh-pages` branch; nothing to configure.
 
 <details>
 <summary><b>Built for 100–500 users on one instance</b></summary>
