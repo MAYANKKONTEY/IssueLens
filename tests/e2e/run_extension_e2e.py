@@ -13,7 +13,6 @@ import argparse
 import os
 import sys
 import tempfile
-import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -62,14 +61,6 @@ def main() -> int:
                 status=200, content_type="text/html",
                 body=PAGE.format(title=urlparse(route.request.url).path)))
 
-            deadline = time.time() + 15
-            while not ctx.service_workers and time.time() < deadline:
-                time.sleep(0.2)
-            check(bool(ctx.service_workers), "extension service worker starts")
-            if not ctx.service_workers:
-                return 1
-            ext_id = urlparse(ctx.service_workers[0].url).hostname
-
             page = ctx.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -102,6 +93,20 @@ def main() -> int:
                 page.goto("https://github.com" + path)
                 page.wait_for_timeout(400)
                 check(page.locator("#issuelens-ext-root").count() == 0, f"no button on {path}")
+
+            # Sync Playwright only handles events inside its own calls, so wait with wait_for_event
+            # (a time.sleep loop would never see the worker register).
+            worker = ctx.service_workers[0] if ctx.service_workers else None
+            if worker is None:
+                try:
+                    worker = ctx.wait_for_event("serviceworker", timeout=30_000)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"no service worker: {exc}")
+            check(worker is not None, "extension service worker starts")
+            if worker is None:
+                print(f"\n{len(failures)} failure(s)")
+                return 1
+            ext_id = urlparse(worker.url).hostname
 
             # Options page: invalid URL is refused, a valid one is saved and used.
             opts = ctx.new_page()

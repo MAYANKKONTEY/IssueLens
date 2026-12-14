@@ -45,3 +45,7 @@ env/
 .vscode/
 .idea/
 .DS_Store
+extension/
+benchmark/
+.bench-cache/
+action.yml
