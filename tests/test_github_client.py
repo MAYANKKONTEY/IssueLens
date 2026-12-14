@@ -695,6 +695,25 @@ def test_file_content_404_returns_none_without_fallback(make_client):
     assert len(router.calls) == 1
 
 
+def test_file_content_authenticated_404_checks_contents_api(make_client):
+    # raw.githubusercontent.com returns 404 for a token it rejects; the contents API decides.
+    encoded = base64.b64encode(b"real\n").decode()
+    client, router = make_client([
+        ("raw.githubusercontent.com", make_response(404)),
+        ("/contents/", make_response(json_body={"type": "file", "content": encoded})),
+    ], token="ghp_x")
+    assert client.fetch_file_content("o", "r", "a.py", ref="main") == "real\n"
+    assert len(router.calls) == 2
+
+
+def test_file_content_authenticated_404_missing_everywhere_returns_none(make_client):
+    client, _ = make_client([
+        ("raw.githubusercontent.com", make_response(404)),
+        ("/contents/", make_response(404)),
+    ], token="ghp_x")
+    assert client.fetch_file_content("o", "r", "gone.py", ref="main") is None
+
+
 def test_file_content_falls_back_to_contents_api_on_non_404(make_client):
     encoded = base64.b64encode(b"hello\n").decode()
     client, router = make_client([

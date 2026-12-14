@@ -411,6 +411,16 @@ def test_markdown_export_contains_title_and_files():
     assert "## Pull request checklist" in md
 
 
+def test_markdown_mode_line_names_the_model_only_for_live_runs():
+    b = run()
+    b.mode, b.model_name = "offline", "Offline deterministic synthesis (no AI model used)"
+    mode_line = next(line for line in pipeline.bundle_to_markdown(b).splitlines() if line.startswith("- Mode:"))
+    assert "model `" not in mode_line
+    b.mode, b.model_name = "live", "gemma-test"
+    mode_line = next(line for line in pipeline.bundle_to_markdown(b).splitlines() if line.startswith("- Mode:"))
+    assert mode_line.endswith("model `gemma-test`")
+
+
 # ---------------------------------------------------------------------------
 # Helpers: URLs, fingerprints, cache, quota
 # ---------------------------------------------------------------------------
