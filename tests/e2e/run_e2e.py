@@ -178,7 +178,35 @@ def main() -> int:
             check("invalid" in t or "not a github" in t or "github" in t, "invalid URL shows error")
             check(not crashed(), "no exception on bad input")
 
-            # 6. Deep link auto-run
+            # 6. A repository link lists its open issues; picking one analyzes it
+            analyze("https://github.com/acme/widgets")
+            page.wait_for_timeout(800)
+            wait_idle(0.5)
+            t = app_text()
+            check("Pick an open issue" in t, "repository link offers its open issues")
+            check("Add widget themes" not in t, "issue picker leaves out pull requests")
+            pick = page.get_by_role("button", name="parse_config crashes")
+            check(pick.count() == 1 and "🌱" in (pick.first.inner_text() if pick.count() else ""),
+                  "good first issue is marked in the picker")
+            if shots:
+                page.screenshot(path=str(shots / "05_repo_picker.png"), full_page=True)
+            if pick.count():
+                pick.first.click()
+                page.wait_for_timeout(1500)
+                wait_idle(1.0)
+                t = app_text()
+                check("src/widgets/config.py" in t and "Pick an open issue" not in t,
+                      "picking an issue from the list analyzes it")
+            check(not crashed(), "no exception in the issue picker")
+
+            # 7. A pull request URL works like owner/repo#n (analyzed with a warning)
+            analyze("https://github.com/acme/widgets/pull/4")
+            page.wait_for_timeout(1000)
+            wait_idle(0.5)
+            t = app_text()
+            check("Add widget themes" in t and "pull request" in t.lower(), "pull request URL is analyzed with a warning")
+
+            # 8. Deep link auto-run
             page2 = browser.new_page(viewport={"width": 390, "height": 844})
             page2.goto(f"{base}/?issue=acme/widgets%231", wait_until="networkidle")
             page2.wait_for_timeout(4000)

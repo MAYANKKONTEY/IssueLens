@@ -122,6 +122,22 @@ def _rebuild_pipeline_error(msg, kind, hint, retry):  # pragma: no cover - trivi
     return PipelineError(msg, kind, hint=hint, retry_after_s=retry)
 
 
+class RepoLinkError(PipelineError):
+    """The input names a repository (or a page of it) but not one issue.
+
+    Carries ``owner`` / ``repo`` so a UI can offer that repository's open issues
+    instead of a dead end (see :func:`list_repo_issues`).
+    """
+
+    def __init__(self, user_message: str, owner: str, repo: str) -> None:
+        super().__init__(user_message, "invalid_url")
+        self.owner = owner
+        self.repo = repo
+
+    def __reduce__(self):
+        return (RepoLinkError, (self.user_message, self.owner, self.repo))
+
+
 # ---------------------------------------------------------------------------
 # Bundle
 # ---------------------------------------------------------------------------
@@ -247,29 +263,34 @@ def parse_issue_ref(text: str) -> Tuple[str, str, int]:
         if len(detail) > 240:
             detail = detail[:240] + "…"
         raise PipelineError(detail, "invalid_url") from None
-    if not parsed.get("is_issue") or parsed.get("issue_number") is None:
-        section = str(parsed.get("section") or "")
-        if section in _NOT_AN_ISSUE:
-            raise PipelineError(_NOT_AN_ISSUE[section], "invalid_url")
-        if section == "issues":
-            raise PipelineError(
-                "That is the repository's issue list. Open one issue and paste its URL "
-                "(it ends in /issues/<number>).",
-                "invalid_url",
-            )
-        raise PipelineError(
-            "That is a repository link. Please open a specific issue and paste its URL "
-            "(it contains /issues/<number>).",
-            "invalid_url",
-        )
-    owner, repo, num = parsed["owner"], parsed["repo"], int(parsed["issue_number"])
-
+    owner, repo = str(parsed["owner"]), str(parsed["repo"])
     if repo.endswith(".git"):
         repo = repo[:-4]
-    if num <= 0 or num > 10_000_000:
-        raise PipelineError("The issue number looks invalid.", "invalid_url")
     if owner in {".", ".."} or repo in {".", ".."}:
         raise PipelineError("Invalid repository name.", "invalid_url")
+    if not parsed.get("is_issue") or parsed.get("issue_number") is None:
+        # The repository itself is known, so say what the link is and let the caller offer
+        # that repository's open issues instead of a dead end.
+        section = str(parsed.get("section") or "")
+        if section in _NOT_AN_ISSUE:
+            raise RepoLinkError(_NOT_AN_ISSUE[section], owner, repo)
+        if section == "issues":
+            raise RepoLinkError(
+                "That is the repository's issue list. Pick one of its open issues below, "
+                "or paste the URL of one issue (it ends in /issues/<number>).",
+                owner,
+                repo,
+            )
+        raise RepoLinkError(
+            "That is a repository link, not a single issue. Pick one of its open issues below, "
+            "or paste the URL of one issue (it contains /issues/<number>).",
+            owner,
+            repo,
+        )
+    num = int(parsed["issue_number"])
+
+    if num <= 0 or num > 10_000_000:
+        raise PipelineError("The issue number looks invalid.", "invalid_url")
     return owner, repo, num
 
 
@@ -690,6 +711,66 @@ def _moved_issue_target(html_url: str, owner: str, repo: str, number: int) -> Op
     if (new_owner.lower(), new_repo.lower(), new_number) == (owner.lower(), repo.lower(), number):
         return None
     return new_owner, new_repo, new_number
+
+
+# Labels that mark an issue as meant for newcomers (compared lowercased, "-"/"_" as spaces).
+_BEGINNER_LABELS = frozenset({
+    "good first issue", "first timers only", "beginner", "beginner friendly", "easy",
+    "starter", "first issue", "good first bug", "newcomer", "newbie", "low hanging fruit",
+})
+_HELP_LABELS = frozenset({"help wanted", "contributions welcome", "up for grabs", "hacktoberfest"})
+
+
+def _label_rank(labels: List[str]) -> int:
+    names = {re.sub(r"[-_:]+", " ", str(lab)).strip().lower() for lab in labels}
+    names = {re.sub(r"\s+", " ", n) for n in names}
+    if names & _BEGINNER_LABELS or any("good first" in n for n in names):
+        return 0
+    if names & _HELP_LABELS:
+        return 1
+    return 2
+
+
+def list_repo_issues(
+    owner: str,
+    repo: str,
+    *,
+    github_token: Optional[str] = None,
+    limit: int = 10,
+    allow_private: bool = False,
+) -> List[Dict[str, Any]]:
+    """Open issues of ``owner/repo`` to pick from, beginner-friendly ones first.
+
+    Newest activity first within each group (good-first-issue style labels, then
+    help-wanted, then the rest). Each item is the client's issue dict plus
+    ``key`` (``owner/repo#n``) and ``beginner`` (True for the first group).
+    Raises PipelineError like :func:`run_analysis` (not found, private, rate limit...).
+    """
+    client = GitHubClient(token=github_token or None)
+    try:
+        meta = _github_call(client.fetch_repo_metadata, owner, repo, what="repository")
+        if _is_private(meta) and not allow_private:
+            raise PipelineError(
+                f"{owner}/{repo} is a private repository. IssueLens only analyzes public repositories.",
+                "not_found",
+            )
+        full = str(meta.get("full_name") if isinstance(meta, dict) else getattr(meta, "full_name", "") or "")
+        if "/" in full:  # GitHub's spelling (and the new name after a rename)
+            owner, repo = full.split("/", 1)
+        issues = _github_call(client.list_open_issues, owner, repo, what="repository's issues")
+    finally:
+        try:
+            client.close()
+        except Exception:  # pragma: no cover - closing must never mask the real error
+            pass
+    ranked = sorted(issues, key=lambda it: _label_rank(it.get("labels") or []))
+    out = []
+    for it in ranked[: max(1, int(limit))]:
+        item = dict(it)
+        item["key"] = f"{owner}/{repo}#{it['number']}"
+        item["beginner"] = _label_rank(it.get("labels") or []) == 0
+        out.append(item)
+    return out
 
 
 def run_analysis(
@@ -1126,7 +1207,9 @@ def bundle_to_markdown(bundle: AnalysisBundle) -> str:
     out.append("")
     out.append(f"- Issue: {issue.get('html_url', '')}")
     out.append(f"- Repository: {repo.get('html_url', '')} (default branch `{repo.get('default_branch', 'main')}`)")
-    out.append(f"- Mode: {MODE_LABELS.get(bundle.mode, bundle.mode)}" + (f" - model `{bundle.model_name}`" if bundle.model_name else ""))
+    # Only a live run has a model worth naming; offline/demo labels would just repeat the mode.
+    show_model = bundle.mode == "live" and bundle.model_name
+    out.append(f"- Mode: {MODE_LABELS.get(bundle.mode, bundle.mode)}" + (f" - model `{bundle.model_name}`" if show_model else ""))
     if issue.get("labels"):
         out.append(f"- Labels: {', '.join(issue['labels'])}")
     out.append("")

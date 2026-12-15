@@ -209,14 +209,6 @@ def _parse_issue_number(raw: str) -> int:
     return number
 
 
-def _pull_request_error(number: str) -> InvalidGitHubURLError:
-    return InvalidGitHubURLError(
-        f"That link points to pull request #{number}. IssueLens doesn't support pull "
-        "requests yet - please paste a GitHub issue URL instead "
-        "(e.g. https://github.com/owner/repo/issues/123)."
-    )
-
-
 def parse_github_url(url: str) -> Dict[str, Any]:
     """Parse a GitHub repository or issue URL.
 
@@ -225,9 +217,11 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     ``#fragments``, a ``.git`` suffix and the shorthand ``owner/repo#123``.
 
     Returns ``{"owner", "repo", "issue_number", "is_issue", "section"}`` where
-    ``section`` is the lowercased third path segment (``"issues"``, ``"blob"``,
-    ``"discussions"``...) or None. Raises ``InvalidGitHubURLError`` (a
-    ``ValueError``) for anything else, including pull request URLs.
+    ``section`` is the lowercased third path segment (``"issues"``, ``"pull"``,
+    ``"blob"``, ``"discussions"``...) or None. A pull request link
+    (``/pull/123``) counts as an issue, like ``owner/repo#123`` does: GitHub
+    serves pull requests through the issues API under the same number. Raises
+    ``InvalidGitHubURLError`` (a ``ValueError``) for anything else.
     """
     if not url or not isinstance(url, str) or not url.strip():
         raise InvalidGitHubURLError("URL must be a non-empty string.")
@@ -274,8 +268,9 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     if len(path_parts) >= 3:
         section = path_parts[2].lower()
         if section in ("pull", "pulls") and len(path_parts) >= 4:
-            raise _pull_request_error(path_parts[3])
-        if section == "issues" and len(path_parts) >= 4:
+            section = "pull"
+            issue_number = _parse_issue_number(path_parts[3])
+        elif section == "issues" and len(path_parts) >= 4:
             if path_parts[3].lower() == "new":
                 raise InvalidGitHubURLError(
                     "That is the 'new issue' page. Open an existing issue and paste its URL "
@@ -867,8 +862,9 @@ class GitHubClient:
 
         Uses ``branch`` or ``ref`` (callers should pass the repo default
         branch; ``HEAD`` is used when neither is given). Returns None for
-        missing (404) or binary files. Falls back to the contents API only
-        when the raw download fails for a reason other than 404.
+        missing (404) or binary files. Falls back to the contents API when
+        the raw download fails for a reason other than 404, or on a 404 sent
+        with a token (raw answers 404 for a token it rejects).
         """
         clean_path = (path or "").strip().lstrip("/")
         if not clean_path:
@@ -886,7 +882,10 @@ class GitHubClient:
             try:
                 if resp.status_code == 200:
                     return self._decode_file_bytes(self._read_bounded(resp))
-                if resp.status_code == 404:
+                # raw.githubusercontent.com answers 404 (not 401) when the token it is sent
+                # is rejected, so with a token a 404 is ambiguous: ask the contents API,
+                # which reports the real outcome. Anonymous 404 means the file is missing.
+                if resp.status_code == 404 and not self.token:
                     return None
             finally:
                 resp.close()
@@ -917,7 +916,7 @@ class GitHubClient:
     # -- issue comments (used by the GitHub Action; needs a token with issues:write) --------
 
     def list_issue_comments(self, owner: str, repo: str, issue_number: int, max_pages: int = 10) -> List[Dict[str, Any]]:
-        """Return up to ``max_pages * 100`` comments, oldest first (id, body, user login)."""
+        """Return up to ``max_pages * 100`` comments, oldest first (id, body, login, user type, association)."""
         out: List[Dict[str, Any]] = []
         for page in range(1, max(1, int(max_pages)) + 1):
             resp = self._request(
@@ -930,10 +929,47 @@ class GitHubClient:
                 break
             for c in data:
                 if isinstance(c, dict) and isinstance(c.get("id"), int):
+                    user = c.get("user") or {}
                     out.append({"id": c["id"], "body": str(c.get("body") or ""),
-                                "user": str((c.get("user") or {}).get("login") or "")})
+                                "user": str(user.get("login") or ""),
+                                "user_type": str(user.get("type") or ""),
+                                "author_association": str(c.get("author_association") or "").upper()})
             if len(data) < 100:
                 break
+        return out
+
+    def list_open_issues(self, owner: str, repo: str, limit: int = 100) -> List[Dict[str, Any]]:
+        """Open issues, most recently updated first, pull requests left out.
+
+        One request (``limit`` caps ``per_page`` at 100). Each item has ``number``,
+        ``title``, ``labels`` (names), ``comments`` and ``html_url``.
+        """
+        resp = self._request(
+            "GET",
+            f"/repos/{self._seg(owner)}/{self._seg(repo)}/issues",
+            params={"state": "open", "sort": "updated", "direction": "desc",
+                    "per_page": max(1, min(100, int(limit)))},
+        )
+        data = self._json(resp)
+        out: List[Dict[str, Any]] = []
+        for item in data if isinstance(data, list) else []:
+            if not isinstance(item, dict) or item.get("pull_request") is not None:
+                continue
+            number = item.get("number")
+            if not isinstance(number, int) or number <= 0:
+                continue
+            labels = [
+                str(lab.get("name") if isinstance(lab, dict) else lab)
+                for lab in item.get("labels") or []
+                if (lab.get("name") if isinstance(lab, dict) else lab)
+            ]
+            out.append({
+                "number": number,
+                "title": _clean_text(item.get("title"), 200) or f"Issue #{number}",
+                "labels": labels,
+                "comments": item.get("comments") if isinstance(item.get("comments"), int) else 0,
+                "html_url": f"https://github.com/{owner}/{repo}/issues/{number}",
+            })
         return out
 
     def get_json(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Any:

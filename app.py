@@ -27,7 +27,7 @@ import streamlit as st
 
 from issuelens import config
 from issuelens import pipeline
-from issuelens.pipeline import AnalysisBundle, PipelineError
+from issuelens.pipeline import AnalysisBundle, PipelineError, RepoLinkError
 from issuelens.sample_data import SAMPLE_ISSUES
 
 logger = logging.getLogger("issuelens.app")
@@ -826,6 +826,59 @@ def render_footer() -> None:
         )
 
 
+_PICKER_LIMIT = 10
+_PICKER_CACHE_MAX = 20
+
+
+def _select_issue(url: str) -> None:
+    """Issue-picker callback: fill the box and analyze the chosen issue on this run."""
+    st.session_state["issue_input"] = url
+    st.session_state["pending_issue"] = url
+
+
+def render_issue_picker(err: RepoLinkError) -> None:
+    """A repository link is not a dead end: list its open issues, beginner-friendly first."""
+    slug = f"{err.owner}/{err.repo}"
+    lists: Dict[str, Any] = st.session_state.setdefault("repo_issue_lists", {})
+    issues = lists.get(slug.lower())
+    failure: Optional[PipelineError] = None
+    if issues is None:
+        _, _, token = resolve_keys()
+        try:
+            with st.spinner(f"Loading open issues of {slug}…"):
+                issues = pipeline.list_repo_issues(err.owner, err.repo, github_token=token, limit=_PICKER_LIMIT)
+        except PipelineError as exc:  # not cached: rate limits and outages pass
+            failure = exc
+        except Exception:
+            logger.exception("Could not list issues of %s", slug)
+            failure = PipelineError(f"Could not load the open issues of {slug}.", "internal")
+        else:
+            while len(lists) >= _PICKER_CACHE_MAX:
+                lists.pop(next(iter(lists)))
+            lists[slug.lower()] = issues
+
+    with st.container(border=True):
+        if failure is not None:
+            st.caption(f"Couldn't list the open issues of {code_span(slug)}: {md_escape(failure.user_message, 300)}")
+            return
+        if not issues:
+            st.markdown(f"{code_span(slug)} has no open issues right now, so there is nothing to analyze yet.")
+            return
+        st.markdown(f"**Pick an open issue from {code_span(slug)}** (beginner-friendly ones first):")
+        for i, item in enumerate(issues):
+            labels = [str(lab) for lab in item.get("labels") or []]
+            mark = "🌱 " if item.get("beginner") else ""
+            st.button(
+                f"{mark}#{_to_int(item.get('number'))} {md_escape(item.get('title'), 120)}",
+                key=f"pick_issue_{i}",
+                help=md_escape(", ".join(labels), 300) if labels else None,
+                on_click=_select_issue,
+                args=(str(item.get("html_url") or item.get("key") or ""),),
+                width="stretch",
+            )
+        st.caption("🌱 marks issues labeled for newcomers (such as `good first issue`).")
+
+
 def _select_demo(key: str) -> None:
     """Chip callback (runs before the script, so the input box can be updated)."""
     sample = SAMPLE_ISSUES.get(key) or {}
@@ -886,8 +939,11 @@ def main() -> None:
             st.button(f"📌 {key}", key=f"demo_chip_{i}", help=title[:200] or None, on_click=_select_demo, args=(key,))
 
     pending_demo = st.session_state.pop("pending_demo", None)
+    pending_issue = st.session_state.pop("pending_issue", None)
     if submitted:
         run_analysis(st.session_state.get("issue_input", ""))
+    elif pending_issue:
+        run_analysis(pending_issue)
     elif pending_demo:
         load_demo(pending_demo)
     elif query_action:
@@ -898,7 +954,10 @@ def main() -> None:
             run_analysis(value)
 
     err = st.session_state.get("last_error")
-    if isinstance(err, PipelineError):
+    if isinstance(err, RepoLinkError):  # not a dead end: the picker below is the next step
+        st.warning(md_escape(err.user_message, 600), icon="👉")
+        render_issue_picker(err)
+    elif isinstance(err, PipelineError):
         show_error(err)
 
     bundle = st.session_state.get("bundle")

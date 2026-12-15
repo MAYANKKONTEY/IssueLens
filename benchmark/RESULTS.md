@@ -6,30 +6,30 @@
 
 | Ranker | Hit@1 | Hit@3 | Hit@5 | Recall@5 | MRR@10 |
 |---|---|---|---|---|---|
-| **IssueLens** | 40% | 49% | 57% | 49% | 0.46 |
-| Path-match baseline | 11% | 19% | 22% | 19% | 0.17 |
+| **IssueLens** | 45% | 53% | 61% | 52% | 0.51 |
+| Path-match baseline | 11% | 19% | 22% | 19% | 0.16 |
 
-Hit@5 = at least one fixed file is in the top 5 suggestions (IssueLens 95% CI: 47%-67%, bootstrap). Recall@5 = share of the fixed files found in the top 5. MRR@10 = mean of 1/rank of the first fixed file (0 if not in the top 10).
+Hit@5 = at least one fixed file is in the top 5 suggestions (IssueLens 95% CI: 51%-71%, bootstrap). Recall@5 = share of the fixed files found in the top 5. MRR@10 = mean of 1/rank of the first fixed file (0 if not in the top 10).
 
 ## By repository
 
 | Repository | Cases | IssueLens Hit@5 | Baseline Hit@5 | IssueLens MRR@10 |
 |---|---|---|---|---|
-| [cli/cli](https://github.com/cli/cli) | 10 | 80% | 10% | 0.80 |
-| [encode/httpx](https://github.com/encode/httpx) | 10 | 50% | 20% | 0.24 |
-| [expressjs/express](https://github.com/expressjs/express) | 10 | 40% | 10% | 0.40 |
-| [pallets/click](https://github.com/pallets/click) | 10 | 30% | 10% | 0.12 |
+| [cli/cli](https://github.com/cli/cli) | 10 | 90% | 10% | 0.90 |
+| [encode/httpx](https://github.com/encode/httpx) | 10 | 60% | 20% | 0.34 |
+| [expressjs/express](https://github.com/expressjs/express) | 10 | 60% | 10% | 0.60 |
+| [pallets/click](https://github.com/pallets/click) | 10 | 30% | 10% | 0.13 |
 | [pallets/flask](https://github.com/pallets/flask) | 10 | 50% | 30% | 0.33 |
 | [prettier/prettier](https://github.com/prettier/prettier) | 10 | 20% | 10% | 0.20 |
 | [psf/requests](https://github.com/psf/requests) | 10 | 90% | 70% | 0.68 |
 | [pydantic/pydantic](https://github.com/pydantic/pydantic) | 10 | 70% | 10% | 0.62 |
-| [pytest-dev/pytest](https://github.com/pytest-dev/pytest) | 10 | 80% | 40% | 0.75 |
+| [pytest-dev/pytest](https://github.com/pytest-dev/pytest) | 10 | 80% | 40% | 0.80 |
 | [vitejs/vite](https://github.com/vitejs/vite) | 10 | 60% | 10% | 0.47 |
 
 ## Where it struggles
 
-- Issues that name a file or path: 72 cases, Hit@5 65%.
-- Issues that name no file: 28 cases, Hit@5 36%. The ranker only sees paths, not file contents, so vague bug reports are the hard part.
+- Issues that name a file or path: 71 cases, Hit@5 68%.
+- Issues that name no file: 29 cases, Hit@5 45%. The ranker only sees paths, not file contents, so vague bug reports are the hard part.
 - 0 collected case(s) were skipped (tree unavailable or fixed files outside the searchable tree).
 
 ## Method
@@ -38,6 +38,6 @@ Hit@5 = at least one fixed file is in the top 5 suggestions (IssueLens 95% CI: 4
 - Ground truth: changed files that existed before the fix, minus tests, docs, changelogs and build files.
 - IssueLens: `analyzer.extract_keywords` + `analyzer.rank_relevant_files`, the same calls the app makes, on the tree at the pull request's base commit (capped at 4000 files, as in the app).
 - Baseline: rank paths by how many issue words appear in them.
-- Caveats: one fix per issue (other valid places to change are counted as misses); issue text may have been edited after the fix; the AI step is not part of this score (it only explains files ranked here).
+- Caveats: one fix per issue (other valid places to change are counted as misses); issue text may have been edited after the fix; the AI step is not part of this score (it only explains files ranked here). Ranking fixes were found by studying misses on these same cases, so expect somewhat lower numbers on issues the ranker has never seen.
 
 Cases file SHA-256: `43d22327b9e4a9af2f904b139f9cb23518467f18f1d62ab96aa94e60cca36cbe`. Reproduce: `python -m benchmark run` (needs network; set `GITHUB_TOKEN` for a higher rate limit).

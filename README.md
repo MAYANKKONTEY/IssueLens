@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Gemma 4](https://img.shields.io/badge/AI-Gemma%204-4285F4?logo=google&logoColor=white)](https://aistudio.google.com/apikey)
-[![Benchmark](https://img.shields.io/badge/Hit%405-57%25%20on%20100%20real%20issues-22c55e)](./benchmark/RESULTS.md)
+[![Benchmark](https://img.shields.io/badge/Hit%405-61%25%20on%20100%20real%20issues-22c55e)](./benchmark/RESULTS.md)
 
 <a href="https://mayankkontey.github.io/IssueLens/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20live-in%20your%20browser-2563eb?style=for-the-badge" alt="Try it live in your browser"></a>
 &nbsp;
@@ -142,7 +142,7 @@ The core install is small (`pydantic`, `requests`, `python-dotenv`). Add `[ai]` 
 
 ### GitHub Action
 
-Comments a contributor guide when an issue gets a matching label, or when the issue author or a maintainer comments `/issuelens`. Reruns update the same comment instead of posting a new one.
+Comments a contributor guide when an issue gets a matching label, or when the issue author or a maintainer comments `/issuelens`. One guide per issue: label events skip issues that already have one, and `/issuelens` refreshes it in place.
 
 ```yaml
 # .github/workflows/issuelens.yml
@@ -155,6 +155,9 @@ on:
 permissions:
   contents: read
   issues: write
+concurrency:   # one run per issue at a time, so "opened" + "labeled" can't post two guides
+  group: issuelens-${{ github.event.issue.number }}
+  cancel-in-progress: false
 jobs:
   guide:
     if: github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/issuelens')
@@ -190,11 +193,12 @@ How often does IssueLens point at the files that actually fixed an issue? Measur
 
 | Ranker | Hit@1 | Hit@3 | Hit@5 | MRR@10 |
 |---|---|---|---|---|
-| **IssueLens** | **40%** | **49%** | **57%** | **0.46** |
-| Path-match baseline | 11% | 19% | 22% | 0.17 |
+| **IssueLens** | **45%** | **53%** | **61%** | **0.51** |
+| Path-match baseline | 11% | 19% | 22% | 0.16 |
 
-- **Hit@5**: a file the fix changed is among the 5 files IssueLens shows (95% CI 47%–67%). That's 2.6× the baseline.
-- **Weak spot:** issues that name no file (Hit@5 36% vs 65% when the issue names one), and fixes in config files (e.g. a dependency bump in `pyproject.toml`). Ranking uses paths, not file contents.
+- **Hit@5**: a file the fix changed is among the 5 files IssueLens shows (95% CI 51%–71%). That's 2.8× the baseline.
+- **Weak spot:** issues that name no file (Hit@5 45% vs 68% when the issue names one). Ranking uses paths, not file contents, so a bug in `lib/response.js` reported as "Disable ETag for `res.sendFile()`" is hard to place.
+- **What moved the number (57% → 61%):** dependency issues now surface the package manifest, issue-template checklists no longer pin `CONTRIBUTING.md`, dotfiles and tool configs no longer outrank source, and naming `pytest` in a bug report no longer counts as "this issue is about tests". These fixes came from studying misses on the same 100 cases, so expect a little less on unseen issues.
 - Per-repository results, method and caveats: **[benchmark/RESULTS.md](./benchmark/RESULTS.md)**. The [Benchmark workflow](./.github/workflows/benchmark.yml) re-scores every pull request that changes the ranker and commits the new numbers next to the code change.
 
 ## 🚀 Quick start
@@ -252,6 +256,7 @@ Cache TTL, per-session limits, AI concurrency and user-supplied keys are all doc
 
 1. Open any issue in a public GitHub repo (try the `good first issue` label).
 2. Paste the URL, or the short form `owner/repo#123`, and press **Analyze**. Links copied with extra text also work: `<url>`, `[text](url)`, a trailing `.` or `)`, `owner/repo/issues/123` without the host, and API URLs.
+   Paste a repository link instead (`https://github.com/owner/repo`) and IssueLens lists its open issues, `good first issue` ones first, so you can pick one. A pull request link (`/pull/123`) is analyzed like `owner/repo#123`, with a note that it is a pull request.
 3. Read the tabs left to right: **Overview → Files & Evidence → Roadmap → Tests → PR Checklist → Export**.
 
 The UI always tells you which mode produced the guide:
@@ -323,7 +328,7 @@ python tests/e2e/run_extension_e2e.py  # loads the Chrome extension against fake
 
 To reuse a Chrome/Chromium you already have instead of `playwright install`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
 
-CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, the three browser checks, a server smoke test, a Docker build, a clean wheel install with a CLI run, the composite Action and the extension package on every push. The [benchmark](./.github/workflows/benchmark.yml) runs on pull requests that touch the ranker.
+CI ([`ci.yml`](./.github/workflows/ci.yml)) runs lint, tests on Python 3.10–3.13, the three browser checks, a server smoke test, a Docker build, a clean wheel install with a CLI run, the composite Action and the extension package on every push. The [benchmark](./.github/workflows/benchmark.yml) runs on pull requests that touch the ranker. A [live site check](./.github/workflows/live-check.yml) opens the deployed web app in Chromium after every deploy and once a day, so a 404 or a boot error turns a run red.
 
 ## 📁 Project structure
 

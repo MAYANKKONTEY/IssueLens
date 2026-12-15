@@ -10,7 +10,7 @@ Serves one repository, ``acme/widgets``, with these issues:
   #3  issue whose title/body contain an HTML/JS injection payload
   #4  actually a pull request
   #99 -> 404
-Any other repository -> 404.
+``/repos/acme/widgets/issues`` lists all of them. Any other repository -> 404.
 """
 
 from __future__ import annotations
@@ -139,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
         if rest[:2] == ["git", "trees"]:
             tree = [{"path": p, "type": "blob", "size": len(c)} for p, c in FILES.items()]
             return self._send(200, {"sha": "abc", "tree": tree, "truncated": False})
+        if rest == ["issues"]:  # open issues list (pull requests included, as on GitHub)
+            return self._send(200, [_issue_json(n) for n in sorted(ISSUES, reverse=True)])
         if rest[:1] == ["issues"] and len(rest) >= 2 and rest[1].isdigit():
             n = int(rest[1])
             if n not in ISSUES:
