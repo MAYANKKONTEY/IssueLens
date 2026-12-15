@@ -92,6 +92,11 @@ class FakeGitHub:
 
     get_file_content = fetch_file_content
 
+    open_issues: List[Dict[str, Any]] = []
+
+    def list_open_issues(self, owner, repo, limit=100):
+        return [dict(i) for i in FakeGitHub.open_issues]
+
 
 class FakeEngine(GemmaEngine):
     """Real engine (so offline synthesis works) with a faked live call."""
@@ -118,6 +123,7 @@ def fakes(monkeypatch):
     FakeGitHub.issue_overrides = {}
     FakeGitHub.tree = list(FILES)
     FakeGitHub.truncated = False
+    FakeGitHub.open_issues = []
     FakeEngine.calls = []
     FakeEngine.error = None
     for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GITHUB_TOKEN", "GEMMA_MODEL"):
@@ -596,3 +602,56 @@ def test_empty_repository_gets_a_specific_warning(monkeypatch):
 
 def test_rate_limit_hint_does_not_contradict_the_reset_time():
     assert "few minutes" not in pipeline._HINTS["rate_limited"]
+
+
+# ---------------------------------------------------------------------------
+# Issue picker for repository links
+# ---------------------------------------------------------------------------
+
+
+def _open_issue(n: int, *labels: str) -> Dict[str, Any]:
+    return {"number": n, "title": f"Issue {n}", "labels": list(labels), "comments": 0,
+            "html_url": f"https://github.com/acme/widgets/issues/{n}"}
+
+
+def test_list_repo_issues_puts_beginner_issues_first_and_keeps_recency():
+    FakeGitHub.open_issues = [
+        _open_issue(10, "bug"), _open_issue(9, "help wanted"), _open_issue(8, "Good First Issue"),
+        _open_issue(7), _open_issue(6, "good-first-issue"), _open_issue(5, "first-timers-only"),
+    ]
+    items = pipeline.list_repo_issues("acme", "widgets", limit=5)
+    assert [i["number"] for i in items] == [8, 6, 5, 9, 10]
+    assert [i["beginner"] for i in items] == [True, True, True, False, False]
+    assert items[0]["key"] == "acme/widgets#8"
+    assert all(c.closed for c in FakeGitHub.instances)
+
+
+def test_list_repo_issues_empty_repository():
+    assert pipeline.list_repo_issues("acme", "widgets") == []
+
+
+def test_list_repo_issues_missing_repository_is_not_found():
+    FakeGitHub.fail_repo = ResourceNotFoundError("nope", status_code=404)
+    with pytest.raises(PipelineError) as info:
+        pipeline.list_repo_issues("acme", "gone")
+    assert info.value.kind == "not_found"
+
+
+def test_list_repo_issues_refuses_private_repositories(monkeypatch):
+    real = FakeGitHub.fetch_repo_metadata
+
+    def private_meta(self, owner, repo):
+        meta = real(self, owner, repo)
+        meta.private = True
+        return meta
+
+    monkeypatch.setattr(FakeGitHub, "fetch_repo_metadata", private_meta)
+    with pytest.raises(PipelineError, match="private repository"):
+        pipeline.list_repo_issues("acme", "widgets")
+
+
+def test_pull_request_url_is_analyzed_with_a_warning():
+    FakeGitHub.issue_overrides = {"is_pull_request": True}
+    b = run("https://github.com/acme/widgets/pull/7", gemini_api_key=None)
+    assert b.issue_key == "acme/widgets#7"
+    assert any("pull request" in w for w in b.warnings)

@@ -64,6 +64,27 @@ def _report_error(exc: Exception, stream: TextIO) -> int:
     return EXIT_ERROR
 
 
+def _suggest_issues(exc: Exception, stream: TextIO, allow_private: bool = False, limit: int = 8) -> None:
+    """After a repository link, print that repository's open issues to pick from."""
+    from .pipeline import PipelineError, RepoLinkError, list_repo_issues
+
+    if not isinstance(exc, RepoLinkError):
+        return
+    try:
+        issues = list_repo_issues(exc.owner, exc.repo, github_token=_keys()["github_token"],
+                                  limit=limit, allow_private=allow_private)
+    except PipelineError as err:
+        print(f"(could not list the open issues of {exc.owner}/{exc.repo}: {err.user_message})", file=stream)
+        return
+    if not issues:
+        print(f"{exc.owner}/{exc.repo} has no open issues right now.", file=stream)
+        return
+    print(f"Open issues in {exc.owner}/{exc.repo} (* = labeled for newcomers):", file=stream)
+    for item in issues:
+        print(f"  {'*' if item['beginner'] else ' '} {item['key']}  {item['title']}", file=stream)
+    print(f"Analyze one with: issuelens analyze {issues[0]['key']}", file=stream)
+
+
 def _analyze(issue: str, *, offline: bool, allow_private: bool, quiet: bool, stream: TextIO,
              gemini_api_key: Optional[str] = None, github_token: Optional[str] = None, model: Optional[str] = None):
     from .pipeline import run_analysis
@@ -92,7 +113,9 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         bundle = _analyze(args.issue, offline=args.offline, allow_private=args.allow_private, quiet=args.quiet,
                           stream=sys.stderr, model=args.model)
     except Exception as exc:  # noqa: BLE001 - reported to the user, never a traceback
-        return _report_error(exc, sys.stderr)
+        code = _report_error(exc, sys.stderr)
+        _suggest_issues(exc, sys.stderr, allow_private=args.allow_private)
+        return code
     text = bundle_to_json(bundle) if args.format == "json" else bundle_to_markdown(bundle)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:

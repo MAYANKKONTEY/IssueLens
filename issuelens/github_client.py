@@ -209,14 +209,6 @@ def _parse_issue_number(raw: str) -> int:
     return number
 
 
-def _pull_request_error(number: str) -> InvalidGitHubURLError:
-    return InvalidGitHubURLError(
-        f"That link points to pull request #{number}. IssueLens doesn't support pull "
-        "requests yet - please paste a GitHub issue URL instead "
-        "(e.g. https://github.com/owner/repo/issues/123)."
-    )
-
-
 def parse_github_url(url: str) -> Dict[str, Any]:
     """Parse a GitHub repository or issue URL.
 
@@ -225,9 +217,11 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     ``#fragments``, a ``.git`` suffix and the shorthand ``owner/repo#123``.
 
     Returns ``{"owner", "repo", "issue_number", "is_issue", "section"}`` where
-    ``section`` is the lowercased third path segment (``"issues"``, ``"blob"``,
-    ``"discussions"``...) or None. Raises ``InvalidGitHubURLError`` (a
-    ``ValueError``) for anything else, including pull request URLs.
+    ``section`` is the lowercased third path segment (``"issues"``, ``"pull"``,
+    ``"blob"``, ``"discussions"``...) or None. A pull request link
+    (``/pull/123``) counts as an issue, like ``owner/repo#123`` does: GitHub
+    serves pull requests through the issues API under the same number. Raises
+    ``InvalidGitHubURLError`` (a ``ValueError``) for anything else.
     """
     if not url or not isinstance(url, str) or not url.strip():
         raise InvalidGitHubURLError("URL must be a non-empty string.")
@@ -274,8 +268,9 @@ def parse_github_url(url: str) -> Dict[str, Any]:
     if len(path_parts) >= 3:
         section = path_parts[2].lower()
         if section in ("pull", "pulls") and len(path_parts) >= 4:
-            raise _pull_request_error(path_parts[3])
-        if section == "issues" and len(path_parts) >= 4:
+            section = "pull"
+            issue_number = _parse_issue_number(path_parts[3])
+        elif section == "issues" and len(path_parts) >= 4:
             if path_parts[3].lower() == "new":
                 raise InvalidGitHubURLError(
                     "That is the 'new issue' page. Open an existing issue and paste its URL "
@@ -941,6 +936,40 @@ class GitHubClient:
                                 "author_association": str(c.get("author_association") or "").upper()})
             if len(data) < 100:
                 break
+        return out
+
+    def list_open_issues(self, owner: str, repo: str, limit: int = 100) -> List[Dict[str, Any]]:
+        """Open issues, most recently updated first, pull requests left out.
+
+        One request (``limit`` caps ``per_page`` at 100). Each item has ``number``,
+        ``title``, ``labels`` (names), ``comments`` and ``html_url``.
+        """
+        resp = self._request(
+            "GET",
+            f"/repos/{self._seg(owner)}/{self._seg(repo)}/issues",
+            params={"state": "open", "sort": "updated", "direction": "desc",
+                    "per_page": max(1, min(100, int(limit)))},
+        )
+        data = self._json(resp)
+        out: List[Dict[str, Any]] = []
+        for item in data if isinstance(data, list) else []:
+            if not isinstance(item, dict) or item.get("pull_request") is not None:
+                continue
+            number = item.get("number")
+            if not isinstance(number, int) or number <= 0:
+                continue
+            labels = [
+                str(lab.get("name") if isinstance(lab, dict) else lab)
+                for lab in item.get("labels") or []
+                if (lab.get("name") if isinstance(lab, dict) else lab)
+            ]
+            out.append({
+                "number": number,
+                "title": _clean_text(item.get("title"), 200) or f"Issue #{number}",
+                "labels": labels,
+                "comments": item.get("comments") if isinstance(item.get("comments"), int) else 0,
+                "html_url": f"https://github.com/{owner}/{repo}/issues/{number}",
+            })
         return out
 
     def get_json(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Any:

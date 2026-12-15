@@ -141,6 +141,37 @@ def main() -> int:
                 ok = wait_for(lambda: "Files & Evidence" in text(), BOOT_TIMEOUT_S)
                 check(ok and not crashed(), "?issue= deep link opens the guide in the browser build")
 
+                # A repository link lists its open issues (GitHub answered by a stub, so the
+                # check needs no network and no quota): beginner issues first, no pull requests.
+                def fake_github(route):
+                    url = route.request.url.split("?", 1)[0].rstrip("/")
+                    issue = {"state": "open", "comments": 0, "user": {"login": "octo"}}
+                    if url.endswith("/repos/acme/widgets"):
+                        body = {"full_name": "acme/widgets", "name": "widgets", "default_branch": "main",
+                                "html_url": "https://github.com/acme/widgets", "private": False}
+                    elif url.endswith("/repos/acme/widgets/issues"):
+                        body = [dict(issue, number=3, title="Speed up rendering", labels=[]),
+                                dict(issue, number=2, title="Add themes", labels=[], pull_request={"url": "x"}),
+                                dict(issue, number=1, title="Fix the empty config crash",
+                                     labels=[{"name": "good first issue"}])]
+                    else:
+                        body = {"message": "Not Found"}
+                    route.fulfill(status=404 if "message" in body else 200, json=body,
+                                  headers={"access-control-allow-origin": "*"})
+
+                page.route("https://api.github.com/repos/acme/widgets**", fake_github)
+                box = page.locator("input[type='text']").first
+                box.fill("https://github.com/acme/widgets")
+                box.press("Enter")
+                ok = wait_for(lambda: "Pick an open issue" in text(), 60)
+                body_text = text()
+                check(ok and not crashed() and body_text.find("Fix the empty config crash")
+                      < body_text.find("Speed up rendering") and "Add themes" not in body_text,
+                      "repository link lists its open issues, beginner-friendly first")
+                if shots:
+                    page.screenshot(path=str(shots / "web_03_repo_picker.png"), full_page=True)
+                page.unroute("https://api.github.com/repos/acme/widgets**")
+
                 if args.live_github:
                     box = page.locator("input[type='text']").first
                     box.fill("https://github.com/pallets/click/issues/2000")
@@ -149,7 +180,7 @@ def main() -> int:
                                   and "Analysis ready" in text(), 90)
                     check(ok and not crashed(), "live GitHub issue analyzed from the browser")
                     if shots:
-                        page.screenshot(path=str(shots / "web_03_live.png"), full_page=True)
+                        page.screenshot(path=str(shots / "web_04_live.png"), full_page=True)
 
             check(not errors, f"no JS page errors {errors[:3]}")
             browser.close()

@@ -256,6 +256,7 @@ Cache TTL, per-session limits, AI concurrency and user-supplied keys are all doc
 
 1. Open any issue in a public GitHub repo (try the `good first issue` label).
 2. Paste the URL, or the short form `owner/repo#123`, and press **Analyze**. Links copied with extra text also work: `<url>`, `[text](url)`, a trailing `.` or `)`, `owner/repo/issues/123` without the host, and API URLs.
+   Paste a repository link instead (`https://github.com/owner/repo`) and IssueLens lists its open issues, `good first issue` ones first, so you can pick one. A pull request link (`/pull/123`) is analyzed like `owner/repo#123`, with a note that it is a pull request.
 3. Read the tabs left to right: **Overview → Files & Evidence → Roadmap → Tests → PR Checklist → Export**.
 
 The UI always tells you which mode produced the guide:

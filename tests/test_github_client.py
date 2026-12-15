@@ -157,11 +157,47 @@ def test_parse_invalid_urls(url):
     "https://github.com/pallets/flask/pull/5001/files",
     "github.com/pallets/flask/pull/5001",
 ])
-def test_parse_pull_request_url_friendly_error(url):
-    with pytest.raises(InvalidGitHubURLError) as info:
+def test_parse_pull_request_url_reads_like_its_shorthand(url):
+    # /pull/N and owner/repo#N name the same thing; the issues API serves both.
+    parsed = parse_github_url(url)
+    assert (parsed["owner"], parsed["repo"], parsed["issue_number"]) == ("pallets", "flask", 5001)
+    assert parsed["is_issue"] is True and parsed["section"] == "pull"
+
+
+@pytest.mark.parametrize("url", ["https://github.com/pallets/flask/pull/abc", "https://github.com/pallets/flask/pull/0"])
+def test_parse_pull_request_url_with_bad_number(url):
+    with pytest.raises(InvalidGitHubURLError, match="Invalid issue number"):
         parse_github_url(url)
-    msg = str(info.value).lower()
-    assert "pull request" in msg and "issue" in msg
+
+
+def test_parse_pull_request_list_is_not_an_issue():
+    parsed = parse_github_url("https://github.com/pallets/flask/pulls")
+    assert parsed["is_issue"] is False and parsed["issue_number"] is None
+
+
+def test_list_open_issues_skips_pull_requests_and_keeps_order(make_client):
+    body = [
+        {"number": 9, "title": "  Crash   on start ", "labels": [{"name": "bug"}, {"name": "good first issue"}],
+         "comments": 2},
+        {"number": 8, "title": "Add docs", "labels": [], "pull_request": {"url": "x"}},
+        {"number": 7, "title": "", "labels": ["plain"], "comments": None},
+        {"number": "bad", "title": "skip me"},
+        "junk",
+    ]
+    client, router = make_client([("/repos/o/r/issues", make_response(json_body=body))])
+    issues = client.list_open_issues("o", "r", limit=500)
+    assert [i["number"] for i in issues] == [9, 7]
+    assert issues[0] == {"number": 9, "title": "Crash on start", "labels": ["bug", "good first issue"],
+                         "comments": 2, "html_url": "https://github.com/o/r/issues/9"}
+    assert issues[1]["title"] == "Issue #7" and issues[1]["labels"] == ["plain"] and issues[1]["comments"] == 0
+    params = router.calls[0][2]["params"]
+    assert params["state"] == "open" and params["per_page"] == 100
+
+
+def test_list_open_issues_404_raises_not_found(make_client):
+    client, _ = make_client([("/repos/o/r/issues", make_response(404, json_body={"message": "Not Found"}))])
+    with pytest.raises(ResourceNotFoundError):
+        client.list_open_issues("o", "r")
 
 
 def test_invalid_url_error_is_value_error():

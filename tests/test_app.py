@@ -272,3 +272,89 @@ def test_unexpected_render_error_is_contained(monkeypatch):
     at.text_input(key="issue_input").input("acme/widgets#5")
     at.button[0].click().run()
     assert not at.exception
+
+
+# ---------------------------------------------------------------------------
+# Repository links: pick an open issue instead of a dead end
+# ---------------------------------------------------------------------------
+
+
+def patch_issue_list(monkeypatch, result) -> List[tuple]:
+    calls: List[tuple] = []
+
+    def fake_list(owner, repo, *, github_token=None, limit=10, allow_private=False):
+        calls.append((owner, repo))
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(pipeline, "list_repo_issues", fake_list)
+    return calls
+
+
+def _picked(n: int, title: str, beginner: bool, labels=()) -> dict:
+    return {"number": n, "title": title, "labels": list(labels), "comments": 0, "beginner": beginner,
+            "key": f"acme/widgets#{n}", "html_url": f"https://github.com/acme/widgets/issues/{n}"}
+
+
+def test_repository_link_offers_its_open_issues(monkeypatch):
+    def factory(url):
+        b = pipeline.load_demo_bundle("psf/requests#4200")
+        b.mode, b.issue_key = "live", url
+        return b
+
+    runs = patch_run(monkeypatch, factory)
+    lists = patch_issue_list(monkeypatch, [_picked(8, "Crash on empty file", True, ["good first issue"]),
+                                           _picked(3, f"XSS {XSS}", False)])
+    at = new_app().run()
+    at.text_input(key="issue_input").input("https://github.com/acme/widgets")
+    at.button[0].click().run()
+    assert not at.exception
+    assert runs == [] and lists == [("acme", "widgets")]
+    assert not at.error and at.warning and "repository link" in at.warning[0].value
+    picks = [b for b in at.button if b.key and b.key.startswith("pick_issue_")]
+    assert [p.label.split(" ", 1)[0] for p in picks] == ["🌱", "#3"]
+    assert "Crash on empty file" in picks[0].label
+    assert "<img" not in picks[1].label  # titles are escaped
+    assert any("Pick an open issue" in t for t in all_text_values(at))
+
+    picks[0].click().run()
+    assert not at.exception
+    assert runs == ["acme/widgets#8"]
+    assert at.text_input(key="issue_input").value == "https://github.com/acme/widgets/issues/8"
+    assert not at.error
+    assert not [b for b in at.button if b.key and b.key.startswith("pick_issue_")]
+
+
+def test_repository_link_lists_issues_once_per_session(monkeypatch):
+    patch_run(monkeypatch, lambda url: malicious_bundle())
+    lists = patch_issue_list(monkeypatch, [_picked(1, "One", False)])
+    at = new_app().run()
+    at.text_input(key="issue_input").input("acme/widgets")
+    at.button[0].click().run()
+    at.run()
+    at.text_input(key="issue_input").input("https://github.com/ACME/widgets/issues")
+    at.button[0].click().run()
+    assert lists == [("acme", "widgets")]
+
+
+def test_repository_link_without_open_issues(monkeypatch):
+    patch_run(monkeypatch, lambda url: malicious_bundle())
+    patch_issue_list(monkeypatch, [])
+    at = new_app().run()
+    at.text_input(key="issue_input").input("https://github.com/acme/widgets")
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("no open issues" in t for t in all_text_values(at))
+
+
+def test_repository_link_listing_failure_is_friendly(monkeypatch):
+    patch_run(monkeypatch, lambda url: malicious_bundle())
+    lists = patch_issue_list(monkeypatch, pipeline.PipelineError("The repository was not found on GitHub.", "not_found"))
+    at = new_app().run()
+    at.text_input(key="issue_input").input("https://github.com/acme/gone")
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("Couldn't list the open issues" in t and "not found" in t for t in all_text_values(at))
+    at.button[0].click().run()  # failures are not cached: a retry asks GitHub again
+    assert len(lists) == 2

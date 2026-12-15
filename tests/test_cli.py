@@ -131,6 +131,36 @@ def test_analyze_errors_are_reported_without_traceback(monkeypatch, capsys, kind
         assert "--allow-private" in err and "not supported" not in err
 
 
+def test_analyze_repository_link_lists_open_issues(monkeypatch, capsys):
+    seen: List[tuple] = []
+
+    def fake_list(owner, repo, *, github_token=None, limit=10, allow_private=False):
+        seen.append((owner, repo, allow_private))
+        return [{"number": 8, "title": "Crash on empty file", "key": "acme/widgets#8", "beginner": True,
+                 "labels": ["good first issue"], "comments": 0, "html_url": "u"},
+                {"number": 3, "title": "Slow render", "key": "acme/widgets#3", "beginner": False,
+                 "labels": [], "comments": 0, "html_url": "u"}]
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.setattr(pipeline, "list_repo_issues", fake_list)
+    assert cli.main(["analyze", "https://github.com/acme/widgets", "-q"]) == cli.EXIT_USAGE
+    err = capsys.readouterr().err
+    assert err.startswith("error: That is a repository link")
+    assert "* acme/widgets#8  Crash on empty file" in err and "  acme/widgets#3  Slow render" in err
+    assert "issuelens analyze acme/widgets#8" in err
+    assert seen == [("acme", "widgets", False)]
+
+
+def test_analyze_repository_link_listing_failure(monkeypatch, capsys):
+    def fake_list(owner, repo, **kw):
+        raise PipelineError("The repository was not found on GitHub.", "not_found")
+
+    monkeypatch.setattr(pipeline, "list_repo_issues", fake_list)
+    assert cli.main(["analyze", "acme/gone", "-q"]) == cli.EXIT_USAGE
+    err = capsys.readouterr().err
+    assert "could not list the open issues of acme/gone" in err and "Traceback" not in err
+
+
 # ---------------------------------------------------------------------------
 # comment rendering
 # ---------------------------------------------------------------------------
